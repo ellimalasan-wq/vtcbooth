@@ -36,6 +36,19 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(8deg)}}
 ::selection{background:rgba(14,124,102,.22)}
 
+/* ── guest header ── */
+.guest-header{display:none;align-items:center;justify-content:space-between;padding:15px clamp(16px,4vw,42px);
+  background:linear-gradient(170deg,var(--pine),var(--pine-2));color:#fff;position:relative;z-index:2}
+body.role-guest .guest-header{display:flex}
+.staff-link{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#CFE6DE;
+  font:600 12.5px var(--font-b);border-radius:99px;padding:8px 16px;cursor:pointer;transition:.2s}
+.staff-link:hover{background:rgba(255,255,255,.24);color:#fff}
+
+/* ── role-based layout ── */
+body.role-guest .rail{display:none}
+body.role-guest .app{grid-template-columns:1fr}
+body.role-guest main{max-width:780px;margin:0 auto}
+
 .app{position:relative;z-index:1;display:grid;grid-template-columns:262px 1fr;min-height:100vh}
 .rail{background:linear-gradient(170deg,var(--pine) 0%,var(--pine-2) 100%);color:#EAF4F0;padding:26px 20px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
 .rail::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(300px 200px at 20% 0%,rgba(255,255,255,.06),transparent 70%)}
@@ -57,6 +70,12 @@ nav{display:flex;flex-direction:column;gap:6px}
 .ecg .live{stroke:var(--amber);stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:70 700;animation:ecg 3.4s linear infinite;filter:drop-shadow(0 0 5px rgba(242,163,27,.6))}
 @keyframes ecg{from{stroke-dashoffset:770}to{stroke-dashoffset:0}}
 .rail-foot{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
+.rail-user{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.09);border-radius:11px;padding:9px 12px}
+.ru-name{font:600 13px var(--font-b);color:#fff;line-height:1.2}
+.ru-role{font:500 9.5px var(--font-m);color:#8FB8AC;text-transform:uppercase;letter-spacing:.12em}
+.ru-role.super{color:var(--amber)}
+.logout-btn{width:32px;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#CFE6DE;display:grid;place-items:center;cursor:pointer;transition:.2s;flex:none}
+.logout-btn:hover{background:var(--coral);color:#fff}
 .event-chip{display:flex;gap:8px;align-items:center;font-size:12px;color:#CFE6DE;background:rgba(255,255,255,.07);border-radius:9px;padding:8px 10px}
 .event-chip .dot{width:8px;height:8px;border-radius:50%;background:#4ADE80;flex:none;animation:blink 2s ease-in-out infinite}
 @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.5)}50%{box-shadow:0 0 0 5px rgba(74,222,128,0)}}
@@ -103,17 +122,6 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .seg-group label:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px)}
 .seg-group input:checked+label{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 5px 14px rgba(10,50,44,.28)}
 .seg-group.err label{border-color:rgba(228,87,46,.5)}
-.rep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.rep-grid input{position:absolute;opacity:0;pointer-events:none}
-.rep-card{display:flex;gap:11px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;background:#FBFDFC;transition:.2s;position:relative}
-.rep-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 8px 18px rgba(10,50,44,.1)}
-.rep-grid input:checked+.rep-card{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 3px rgba(14,124,102,.15)}
-.rep-grid input:checked+.rep-card::after{content:"✓";position:absolute;top:-7px;right:-6px;width:21px;height:21px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 8px rgba(14,124,102,.4)}
-.rep-grid.err .rep-card{border-color:rgba(228,87,46,.5)}
-.rep-card.walkin{border-style:dashed;background:#FAFCFB}
-.avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:700 13px var(--font-d);color:#fff;flex:none}
-.rep-name{font-weight:600;font-size:13.5px;line-height:1.25}
-.rep-tag{font:500 10.5px var(--font-m);color:var(--mut);letter-spacing:.04em}
 .submit-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:920px}
 .submit-note{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid transparent;border-radius:12px;padding:12px 22px;font:600 14px var(--font-b);cursor:pointer;transition:.2s;text-decoration:none}
@@ -142,6 +150,17 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .sum-chips span{font:600 12px var(--font-m);background:var(--teal-soft);color:var(--teal-d);border-radius:8px;padding:7px 11px}
 .success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
+/* ── login modal ── */
+.login-wrap{position:fixed;inset:0;z-index:80}
+.login-backdrop{position:absolute;inset:0;background:rgba(10,50,44,.55);backdrop-filter:blur(3px);animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.login-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(380px,92%);background:#fff;border-radius:20px;padding:32px 30px;box-shadow:0 24px 60px rgba(10,50,44,.4);animation:popIn .4s cubic-bezier(.2,1.4,.4,1) both;display:flex;flex-direction:column;gap:14px}
+.login-card .brand{justify-content:center;margin-bottom:4px}
+.login-card .brand svg{filter:none}
+.login-card h3{font-family:var(--font-d);font-weight:800;font-size:22px;text-align:center}
+.login-sub{text-align:center;color:var(--mut);font-size:13px;margin-top:-8px;margin-bottom:4px}
+.login-error{background:#FDE8E2;color:#B93A12;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:500;text-align:center}
+
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:15px;box-shadow:var(--shadow);transition:.25s}
 .stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(10,50,44,.13)}
@@ -157,7 +176,7 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .toolbar select:focus{border-color:var(--teal)}
 .count-txt{font:500 12px var(--font-m);color:var(--mut);margin-left:auto;white-space:nowrap}
 .table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow);overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:880px}
+table{width:100%;border-collapse:collapse;min-width:820px}
 thead th{font:600 10.5px var(--font-m);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:14px 16px;border-bottom:2px solid var(--line);background:#FAFCFB;white-space:nowrap}
 tbody td{padding:13px 16px;border-bottom:1px solid #EAF2EE;vertical-align:middle}
 tbody tr{transition:background .15s;animation:rowIn .35s ease both;cursor:pointer}
@@ -178,8 +197,6 @@ tbody tr:last-child td{border-bottom:0}
 .b-hot{background:#FDE8E2;color:#B93A12}
 .b-warm{background:var(--amber-soft);color:#8A5B06}
 .b-cold{background:#E4EEF7;color:#2B5E8C}
-.rep-mini{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600}
-.rep-mini .avatar{width:29px;height:29px;border-radius:9px;font-size:11px}
 .icon-btn{width:32px;height:32px;border:0;border-radius:8px;background:transparent;display:inline-grid;place-items:center;cursor:pointer;color:var(--mut);transition:.18s;font:600 10.5px var(--font-m)}
 .icon-btn:hover{background:var(--teal-soft);color:var(--teal-d)}
 .icon-btn.danger:hover{background:#FDE8E2;color:var(--coral)}
@@ -204,7 +221,6 @@ tbody tr:last-child td{border-bottom:0}
 
 .drawer-wrap{position:fixed;inset:0;z-index:60}
 .backdrop{position:absolute;inset:0;background:rgba(10,50,44,.45);backdrop-filter:blur(2px);animation:fadeIn .25s both}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--panel);box-shadow:-16px 0 50px rgba(10,50,44,.25);padding:28px;overflow-y:auto;animation:slideIn .32s cubic-bezier(.2,1,.3,1) both}
 @keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
 .drawer h3{font-family:var(--font-d);font-size:23px;font-weight:800;margin-bottom:2px;padding-right:40px}
@@ -229,8 +245,9 @@ tbody tr:last-child td{border-bottom:0}
   .rail nav{flex-direction:row;margin-left:auto}
   .nav-btn{padding:9px 13px;border-radius:9px}
   .nav-btn.active::before{display:none}
-  .ecg,.rail-foot .tiny{display:none}
-  .rail-foot{flex-direction:row;align-items:center;border:0;padding:0;margin-left:8px}
+  .ecg,.rail-foot .tiny,.rail-foot .clock{display:none}
+  .rail-foot{flex-direction:row;align-items:center;border:0;padding:0;margin-left:8px;gap:8px}
+  .rail-user{padding:6px 10px}
   .qr-grid{grid-template-columns:1fr}
 }
 @media (max-width:640px){
@@ -244,13 +261,31 @@ tbody tr:last-child td{border-bottom:0}
 }
 </style>
 </head>
-<body>
+<body class="role-guest">
 <div class="ambient" aria-hidden="true">
   <span class="p1">+</span><span class="p2">+</span><span class="p3">+</span><span class="p4">+</span><span class="p5">+</span>
 </div>
 
+<!-- guest-only header -->
+<header class="guest-header">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
+      <rect x="2" y="2" width="40" height="40" rx="11" fill="#0E7C66"/>
+      <path d="M9 24h6l3-9 5 16 4-11 2 4h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <div class="brand-name"><b>VTC</b> BOOTH</div>
+      <div class="brand-sub">Medical Solutions Desk</div>
+    </div>
+  </div>
+  <button class="staff-link" id="openLoginBtn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+    Staff
+  </button>
+</header>
+
 <div class="app">
-  <!-- ═══ RAIL ═══ -->
+  <!-- ═══ RAIL (staff only) ═══ -->
   <aside class="rail">
     <div class="brand">
       <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
@@ -264,7 +299,7 @@ tbody tr:last-child td{border-bottom:0}
       </div>
     </div>
     <nav>
-      <button class="nav-btn active" data-view="capture" id="navCapture">
+      <button class="nav-btn" data-view="capture" id="navCapture">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         Visitor Form
       </button>
@@ -284,6 +319,15 @@ tbody tr:last-child td{border-bottom:0}
       </svg>
     </div>
     <div class="rail-foot">
+      <div class="rail-user" id="railUserBox" hidden>
+        <div>
+          <div class="ru-name" id="railUser"></div>
+          <div class="ru-role" id="railRole"></div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="Sign out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
       <div class="event-chip"><span class="dot"></span><span id="railEvent">—</span></div>
       <div class="clock" id="clock">--:--:--</div>
       <p class="tiny">Entries are stored on this device.<br>Export to Excel anytime.</p>
@@ -292,7 +336,7 @@ tbody tr:last-child td{border-bottom:0}
 
   <!-- ═══ MAIN ═══ -->
   <main>
-    <!-- VISITOR FORM (client-facing) -->
+    <!-- VISITOR FORM -->
     <section class="view" id="view-capture">
       <div class="view-head">
         <div>
@@ -303,7 +347,7 @@ tbody tr:last-child td{border-bottom:0}
           <span class="chip" id="todayChip">✓ 0 visitors today</span>
         </div>
       </div>
-      <p class="intro">Tell us a little about yourself and what you're looking for — we'll send you our latest catalog, show pricing, and connect you with the right specialist.</p>
+      <p class="intro">Tell us a little about yourself and what you're looking for — we'll send you our latest catalog, show pricing, and follow up on the solutions you're interested in.</p>
 
       <div class="scan-banner" id="scanBanner" hidden>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>
@@ -311,7 +355,6 @@ tbody tr:last-child td{border-bottom:0}
       </div>
 
       <form id="leadForm" class="form-stack" novalidate>
-        <!-- 01 -->
         <div class="panel">
           <div class="panel-head"><span class="step">01</span><h3>Your details</h3><span class="req">* required</span></div>
           <div class="grid">
@@ -331,9 +374,8 @@ tbody tr:last-child td{border-bottom:0}
           </div>
         </div>
 
-        <!-- 02 -->
         <div class="panel">
-          <div class="panel-head"><span class="step">02</span><h3>Solutions you're interested in</h3></div>
+          <div class="panel-head"><span class="step">02</span><h3>Solutions you're interested in</h3><span class="req">* required</span></div>
           <div class="grid">
             <div class="field"><label for="fCategory">Product category <em>*</em></label>
               <select id="fCategory"><option value="">Select a solution…</option></select>
@@ -351,22 +393,14 @@ tbody tr:last-child td{border-bottom:0}
               </select>
             </div>
             <div class="field"><label for="evEvent">Event</label><input id="evEvent" type="text"></div>
-            <div class="field full"><label for="fNotes">Anything else you'd like us to know?</label><textarea id="fNotes" placeholder="Timeline, current supplier, specific specs…"></textarea></div>
-          </div>
-        </div>
-
-        <!-- 03 -->
-        <div class="panel">
-          <div class="panel-head"><span class="step">03</span><h3>Almost done</h3></div>
-          <div class="field" style="margin-bottom:18px"><label>Which VTC specialist did you speak with?</label>
-            <div class="rep-grid" id="repGrid"></div>
-          </div>
-          <div class="field"><label>When are you planning to get these?</label>
-            <div class="seg-group">
-              <input type="radio" name="priority" id="pCold" value="Cold"><label for="pCold">Just exploring for now</label>
-              <input type="radio" name="priority" id="pWarm" value="Warm" checked><label for="pWarm">Within the next few months</label>
-              <input type="radio" name="priority" id="pHot" value="Hot"><label for="pHot" style="color:#B93A12">As soon as possible — active requirement</label>
+            <div class="field full"><label>When are you planning to get these?</label>
+              <div class="seg-group">
+                <input type="radio" name="priority" id="pCold" value="Cold"><label for="pCold">Just exploring for now</label>
+                <input type="radio" name="priority" id="pWarm" value="Warm" checked><label for="pWarm">Within the next few months</label>
+                <input type="radio" name="priority" id="pHot" value="Hot"><label for="pHot" style="color:#B93A12">As soon as possible — active requirement</label>
+              </div>
             </div>
+            <div class="field full"><label for="fNotes">Anything else you'd like us to know?</label><textarea id="fNotes" placeholder="Timeline, current supplier, specific specs…"></textarea></div>
           </div>
         </div>
 
@@ -381,13 +415,12 @@ tbody tr:last-child td{border-bottom:0}
         </div>
       </form>
 
-      <!-- SUCCESS -->
       <div class="success-panel" id="successPanel" hidden>
         <div class="check-wrap">
           <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M27 43l10 10 20-22"/></svg>
         </div>
         <h3>Thank you! You're all set.</h3>
-        <p class="sub" id="successSub">Our team has your details — expect our catalog and a follow-up from our specialist soon.</p>
+        <p class="sub" id="successSub">Our team has your details — expect our catalog and a follow-up soon.</p>
         <div class="sum-chips" id="successChips"></div>
         <div class="success-actions">
           <button class="btn btn-primary" id="nextLeadBtn">＋ Register another visitor</button>
@@ -395,7 +428,7 @@ tbody tr:last-child td{border-bottom:0}
       </div>
     </section>
 
-    <!-- LEAD BANK (internal) -->
+    <!-- LEAD BANK (staff) -->
     <section class="view" id="view-leads" hidden>
       <div class="view-head">
         <div>
@@ -427,7 +460,6 @@ tbody tr:last-child td{border-bottom:0}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input type="text" id="fSearch" placeholder="Search name, facility, product, email…">
         </div>
-        <select id="fRep"><option value="">All reps</option></select>
         <select id="fCat"><option value="">All categories</option></select>
         <select id="fPri"><option value="">All temps</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
         <span class="count-txt" id="countTxt"></span>
@@ -436,7 +468,7 @@ tbody tr:last-child td{border-bottom:0}
       <div class="table-wrap" id="tableWrap">
         <table id="leadsTable">
           <thead><tr>
-            <th>Captured</th><th>Visitor</th><th>Contact</th><th>Interest</th><th>Temp</th><th>Sales Rep</th><th style="width:86px"></th>
+            <th>Captured</th><th>Visitor</th><th>Contact</th><th>Interest</th><th>Temp</th><th style="width:70px"></th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
@@ -461,7 +493,7 @@ tbody tr:last-child td{border-bottom:0}
       </div>
     </section>
 
-    <!-- QR STUDIO (internal) -->
+    <!-- QR STUDIO (staff) -->
     <section class="view" id="view-qr" hidden>
       <div class="view-head">
         <div>
@@ -475,12 +507,11 @@ tbody tr:last-child td{border-bottom:0}
           <div class="panel-head"><span class="step">QR</span><h3>Booth link</h3></div>
           <div class="grid">
             <div class="field full"><label for="qrBase">Deployed app URL</label>
-              <input id="qrBase" type="url" placeholder="https://your-team.github.io/vtc-booth/">
+              <input id="qrBase" type="url" placeholder="https://your-team.github.io/vtcbooth/">
               <span class="hint">Where this app is hosted. Leave blank to use the current page address.</span>
-              <span class="warn-note" id="fileWarn">⚠ You're running from a local file — host this page (GitHub Pages / Netlify / any web host) so phones can open the link.</span>
+              <span class="warn-note" id="fileWarn">⚠ You're running from a local file — host this page (GitHub Pages / Netlify) so phones can open the link. The warning disappears once hosted.</span>
             </div>
-            <div class="field"><label for="qrEvent">Event name (pre-fills form)</label><input id="qrEvent" type="text"></div>
-            <div class="field"><label for="qrRep">Default specialist (optional)</label><select id="qrRep"><option value="">None</option></select></div>
+            <div class="field full"><label for="qrEvent">Event name (pre-fills form)</label><input id="qrEvent" type="text"></div>
           </div>
           <div class="url-preview" id="urlPreview">—</div>
         </div>
@@ -496,7 +527,7 @@ tbody tr:last-child td{border-bottom:0}
           <h4>⚡ Booth playbook</h4>
           <ul>
             <li>Print the sign at A4 or bigger — mount at eye level and on the reception counter.</li>
-            <li>Set a different <b>default specialist</b> per QR if you place codes at different stations.</li>
+            <li>Change the <b>event name</b> per convention day to generate a fresh, tagged QR.</li>
             <li>Visitors can also fill the form on your booth tablet — no phone needed.</li>
             <li>Export the Lead Bank to Excel at the end of each convention day.</li>
           </ul>
@@ -504,6 +535,26 @@ tbody tr:last-child td{border-bottom:0}
       </div>
     </section>
   </main>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="login-wrap" id="loginModal" hidden>
+  <div class="login-backdrop" id="loginBackdrop"></div>
+  <div class="login-card">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+        <rect x="2" y="2" width="40" height="40" rx="11" fill="#0E7C66"/>
+        <path d="M9 24h6l3-9 5 16 4-11 2 4h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h3>Staff Access</h3>
+    <p class="login-sub">Sign in to view the dashboard</p>
+    <div class="field"><label>Username</label><input id="loginUser" type="text" autocomplete="username" placeholder="your username"></div>
+    <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <div class="login-error" id="loginError" hidden>Invalid username or password.</div>
+    <button class="btn btn-primary" id="loginSubmitBtn" style="width:100%">Sign In</button>
+    <button class="btn btn-ghost" id="loginCancelBtn" style="width:100%">Cancel</button>
+  </div>
 </div>
 
 <!-- DRAWER -->
@@ -519,13 +570,22 @@ tbody tr:last-child td{border-bottom:0}
 
 <script>
 /* ═══════════ CONFIG — edit these for your team ═══════════ */
-const REPS = [
-  {id:'rep-ana',   name:'Ana Villanueva', tag:'Surgical & OR'},
-  {id:'rep-marco', name:'Marco Reyes',    tag:'Imaging & Equipment'},
-  {id:'rep-priya', name:'Priya Nair',     tag:'Disposables & Supplies'},
-  {id:'rep-dan',   name:'Daniel Okafor',  tag:'Key Accounts'},
-  {id:'rep-grace', name:'Grace Lim',      tag:'Gov & Institutions'},
+
+/* USERS: role is 'superadmin' (full power incl. delete) or 'admin' (view all, no delete). */
+const USERS = [
+  { user:'super', pass:'vtc2026',  role:'superadmin', name:'Super Admin' },
+  { user:'admin', pass:'booth2026', role:'admin',     name:'Booth Admin' },
+  // add more admins if needed, e.g.:
+  // { user:'marketing', pass:'change-me', role:'admin', name:'Marketing Team' },
 ];
+
+/* Which pages each role can open. */
+const ROLE_ACCESS = {
+  guest:      ['capture'],
+  admin:      ['capture','leads','qr'],
+  superadmin: ['capture','leads','qr'],
+};
+
 const CATALOG = [
   {cat:'Imaging Solution', items:['Portable Ultrasound System','Digital X-Ray Unit','Doppler Ultrasound','Imaging Workstation (PACS)']},
   {cat:'Diagnostic Solution', items:['12-Lead ECG Machine','Pulse Oximeter','Fetal Doppler','Blood Pressure Monitor','Capnograph']},
@@ -535,19 +595,16 @@ const CATALOG = [
   {cat:'Sterilization & Infection Control', items:['Tabletop Autoclave','Sterilization Pouches & Rolls','UV Sterilizer Cabinet','Disinfectant Solutions']},
   {cat:'Medical Disposables & Consumables', items:['Syringes & Needles','IV Cannulas & Giving Sets','Nitrile Examination Gloves','Wound Care Dressings','Surgical Face Masks']},
 ];
-const AV_COLORS = ['#0E7C66','#F2A31B','#E4572E','#3E7CB1','#7C5CBF','#B93A12'];
 /* ═════════════════════════════════════════════════════════ */
 
 const LS_KEY='vtcbooth.v1', LS_EVT='vtcbooth.event';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'V-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,4).toUpperCase();
-const initials=n=>n.replace(/^(Dr\.|Nurse|Engr\.)\s+/i,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-const repById=id=>id==='walkin'?{id:'walkin',name:'To be assigned',tag:''}:REPS.find(r=>r.id===id)||{id,name:'To be assigned',tag:''};
-const repColor=id=>id==='walkin'?'#8AA099':AV_COLORS[(REPS.findIndex(r=>r.id===id)+1+REPS.length)%AV_COLORS.length];
 
 let leads=[], settings={event:localStorage.getItem(LS_EVT)||'MedExpo 2026 · VTC Booth'};
-let filters={q:'',rep:'',cat:'',pri:''};
+let filters={q:'',cat:'',pri:''};
+let currentView='capture';
 try{leads=JSON.parse(localStorage.getItem(LS_KEY))||[]}catch(e){leads=[]}
 const save=()=>localStorage.setItem(LS_KEY,JSON.stringify(leads));
 
@@ -558,9 +615,53 @@ function toast(msg,type='ok',ms=3200){
   setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},ms);
 }
 
+/* ── auth / roles ── */
+function currentAuth(){ try{ return JSON.parse(sessionStorage.getItem('vtc_auth')); }catch(e){ return null; } }
+const currentRole=()=>{const a=currentAuth();return a?a.role:'guest'};
+const canDelete=()=>currentRole()==='superadmin';
+function openLogin(){ $('#loginModal').hidden=false; $('#loginError').hidden=true;
+  $('#loginUser').value=''; $('#loginPass').value=''; setTimeout(()=>$('#loginUser').focus(),60); }
+function closeLogin(){ $('#loginModal').hidden=true; }
+function doLogin(){
+  const u=$('#loginUser').value.trim(), p=$('#loginPass').value;
+  const m=USERS.find(x=>x.user.toLowerCase()===u.toLowerCase() && x.pass===p);
+  if(!m){ $('#loginError').hidden=false; return; }
+  sessionStorage.setItem('vtc_auth', JSON.stringify({role:m.role,name:m.name,user:m.user}));
+  closeLogin(); applyAuth();
+  toast('Welcome, '+m.name+' ('+(m.role==='superadmin'?'Super Admin':'Admin')+')');
+}
+function logout(){ sessionStorage.removeItem('vtc_auth'); applyAuth(); toast('Signed out.'); }
+function applyAuth(){
+  const auth=currentAuth(); const role=auth?auth.role:'guest';
+  document.body.className='role-'+role;
+  $$('.nav-btn').forEach(b=>{ b.style.display=(ROLE_ACCESS[role]||[]).includes(b.dataset.view)?'':'none'; });
+  const ub=$('#railUserBox');
+  if(auth){ ub.hidden=false; $('#railUser').textContent=auth.name;
+    const rr=$('#railRole'); rr.textContent=role==='superadmin'?'Super Admin · Full access':'Admin · No delete';
+    rr.classList.toggle('super',role==='superadmin'); }
+  else ub.hidden=true;
+  $('#clearAllBtn').hidden = role!=='superadmin';
+  const allowed=ROLE_ACCESS[role]||['capture'];
+  const target = role==='guest' ? 'capture' : (currentView==='qr'?'qr':'leads');
+  switchView(allowed.includes(target)?target:allowed[0]);
+}
+$('#openLoginBtn').addEventListener('click',openLogin);
+$('#loginCancelBtn').addEventListener('click',closeLogin);
+$('#loginBackdrop').addEventListener('click',closeLogin);
+$('#loginSubmitBtn').addEventListener('click',doLogin);
+$('#logoutBtn').addEventListener('click',logout);
+$('#loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('#loginUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginPass').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#loginModal').hidden)closeLogin()});
+if(location.hash==='#staff') openLogin();
+
+/* ── navigation (role-guarded) ── */
 function switchView(v){
+  const allowed=ROLE_ACCESS[currentRole()]||['capture'];
+  if(!allowed.includes(v)) v=allowed[0];
+  currentView=v;
   $$('.view').forEach(el=>el.hidden=true);
-  $('#view-'+v).hidden=false;
+  const t=$('#view-'+v); if(t)t.hidden=false;
   $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   if(v==='leads'){renderStats();renderTable()}
   if(v==='qr'){renderQR()}
@@ -574,25 +675,9 @@ setInterval(()=>{const d=new Date();
 $('#railEvent').textContent=settings.event;
 $('#evEvent').value=settings.event;
 
-/* build selects & specialist cards */
+/* build selects */
 CATALOG.forEach(c=>$('#fCategory').add(new Option(c.cat,c.cat)));
 CATALOG.forEach(c=>$('#fCat').add(new Option(c.cat,c.cat)));
-REPS.forEach(r=>{
-  $('#repGrid').insertAdjacentHTML('beforeend',
-    `<input type="radio" name="rep" id="rc-${r.id}" value="${r.id}">
-     <label class="rep-card" for="rc-${r.id}">
-       <span class="avatar" style="background:${repColor(r.id)}">${initials(r.name)}</span>
-       <span><span class="rep-name">${esc(r.name)}</span><br><span class="rep-tag">${esc(r.tag)}</span></span>
-     </label>`);
-  $('#fRep').add(new Option(r.name,r.id));
-  $('#qrRep').add(new Option(r.name,r.id));
-});
-$('#repGrid').insertAdjacentHTML('beforeend',
-  `<input type="radio" name="rep" id="rc-walkin" value="walkin">
-   <label class="rep-card walkin" for="rc-walkin">
-     <span class="avatar" style="background:#8AA099">＋</span>
-     <span><span class="rep-name">Not sure yet</span><br><span class="rep-tag">A specialist will be assigned</span></span>
-   </label>`);
 
 /* category → product dependency */
 $('#fCategory').addEventListener('change',e=>{
@@ -606,14 +691,12 @@ $('#fCategory').addEventListener('change',e=>{
 
 function mark(el,bad){el.classList.toggle('err',bad);return !bad}
 $('#leadForm').addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('err');
-  if(e.target.name==='role')$('#roleGroup').classList.remove('err');
-  if(e.target.name==='rep')$('#repGrid').classList.remove('err');});
+  if(e.target.name==='role')$('#roleGroup').classList.remove('err');});
 
 $('#leadForm').addEventListener('submit',e=>{
   e.preventDefault();
   const g=id=>$('#'+id).value.trim();
   const role=$('input[name=role]:checked')?.value||'';
-  const rep=$('input[name=rep]:checked')?.value||'';
   const pri=$('input[name=priority]:checked')?.value||'Warm';
   let ok=true;
   ok=mark($('#fName'),!g('fName'))&&ok;
@@ -623,7 +706,6 @@ $('#leadForm').addEventListener('submit',e=>{
   ok=mark($('#fCategory'),!g('fCategory'))&&ok;
   ok=mark($('#fProduct'),!$('#fProduct').value)&&ok;
   if(!role){$('#roleGroup').classList.add('err');ok=false}
-  if(!rep){$('#repGrid').classList.add('err');ok=false}
   if(!ok){toast('Please complete the highlighted fields','warn');
     const firstErr=$('.err');firstErr&&firstErr.scrollIntoView({behavior:'smooth',block:'center'});return}
 
@@ -631,7 +713,7 @@ $('#leadForm').addEventListener('submit',e=>{
     name:g('fName'),role,facility:g('fFacility'),city:g('fCity'),
     mobile:g('fMobile'),email:g('fEmail'),
     category:g('fCategory'),product:$('#fProduct').value,volume:$('#fVolume').value,
-    notes:g('fNotes'),rep,priority:pri,event:g('evEvent')||settings.event};
+    notes:g('fNotes'),priority:pri,event:g('evEvent')||settings.event};
   leads.unshift(lead);save();
   settings.event=lead.event;localStorage.setItem(LS_EVT,settings.event);
   $('#railEvent').textContent=settings.event;
@@ -663,27 +745,26 @@ function renderStats(){
   countUp($('#statHot'),leads.filter(l=>l.priority==='Hot').length);
 }
 
-['fSearch','fRep','fCat','fPri'].forEach(id=>$('#'+id).addEventListener('input',()=>{
-  filters={q:$('#fSearch').value.toLowerCase(),rep:$('#fRep').value,cat:$('#fCat').value,pri:$('#fPri').value};
+['fSearch','fCat','fPri'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  filters={q:$('#fSearch').value.toLowerCase(),cat:$('#fCat').value,pri:$('#fPri').value};
   renderTable();}));
 function visibleLeads(){
   return leads.filter(l=>{
-    if(filters.rep&&l.rep!==filters.rep)return false;
     if(filters.cat&&l.category!==filters.cat)return false;
     if(filters.pri&&l.priority!==filters.pri)return false;
-    if(filters.q){const hay=[l.name,l.facility,l.product,l.category,l.email,l.mobile,l.city,repById(l.rep).name].join(' ').toLowerCase();
+    if(filters.q){const hay=[l.name,l.facility,l.product,l.category,l.email,l.mobile,l.city].join(' ').toLowerCase();
       if(!hay.includes(filters.q))return false}
     return true;
   }).sort((a,b)=>b.ts.localeCompare(a.ts));
 }
 function renderTable(){
-  const rows=visibleLeads(),tb=$('#tbody');
+  const rows=visibleLeads(),tb=$('#tbody'),del=canDelete();
   $('#emptyState').hidden=!(leads.length===0);
   $('#noResult').hidden=!(leads.length>0&&rows.length===0);
   $('#leadsTable').hidden=!rows.length;
   $('#countTxt').textContent=leads.length?`Showing ${rows.length} of ${leads.length}`:'';
   tb.innerHTML=rows.map((l,i)=>{
-    const d=new Date(l.ts),r=repById(l.rep);
+    const d=new Date(l.ts);
     return `<tr data-id="${l.id}" style="animation-delay:${Math.min(i,12)*35}ms">
       <td><div class="td-day">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
           <div class="td-time">${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></td>
@@ -692,12 +773,11 @@ function renderTable(){
       <td class="td-contact"><b>${esc(l.mobile)}</b>${esc(l.email)||'<span style="color:#C0CFC9">no email</span>'}</td>
       <td class="td-prod"><b>${esc(l.product)}</b><span class="cat">${esc(l.category)}${l.volume?' · '+esc(l.volume):''}</span></td>
       <td><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></td>
-      <td><span class="rep-mini"><span class="avatar" style="background:${repColor(l.rep)}">${r.id==='walkin'?'＋':initials(r.name)}</span>${esc(r.name.split(' ')[0])}</span></td>
       <td style="white-space:nowrap">
         <button class="icon-btn" data-act="view" title="View details">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-        <button class="icon-btn danger" data-act="del" title="Delete">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>
+        ${del?`<button class="icon-btn danger" data-act="del" title="Delete">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>`:''}
       </td></tr>`}).join('');
 }
 $('#tbody').addEventListener('click',e=>{
@@ -705,6 +785,7 @@ $('#tbody').addEventListener('click',e=>{
   if(btn&&tr){e.stopPropagation();const id=tr.dataset.id;
     if(btn.dataset.act==='view')openDrawer(id);
     else if(btn.dataset.act==='del'){
+      if(!canDelete())return;
       if(btn.dataset.armed){removeLead(id)}
       else{btn.dataset.armed='1';btn.classList.add('armed');btn.textContent='Sure?';
         setTimeout(()=>{if(document.contains(btn)){btn.dataset.armed='';btn.classList.remove('armed');
@@ -712,13 +793,16 @@ $('#tbody').addEventListener('click',e=>{
     return}
   if(tr)openDrawer(tr.dataset.id);
 });
-function removeLead(id){leads=leads.filter(l=>l.id!==id);save();updateCounts();renderTable();renderStats();
-  if(!$('#drawerWrap').hidden&&drawerId===id)closeDrawer();toast('Entry deleted','danger')}
+function removeLead(id){
+  if(!canDelete())return;
+  leads=leads.filter(l=>l.id!==id);save();updateCounts();renderTable();renderStats();
+  if(!$('#drawerWrap').hidden&&drawerId===id)closeDrawer();toast('Entry deleted','danger');
+}
 
 let drawerId=null;
 function openDrawer(id){
   const l=leads.find(x=>x.id===id);if(!l)return;drawerId=id;
-  const r=repById(l.rep),d=new Date(l.ts);
+  const d=new Date(l.ts);
   $('#drawerBody').innerHTML=`
     <h3>${esc(l.name)}</h3>
     <div class="sub">${l.id} · ${d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}</div>
@@ -730,20 +814,18 @@ function openDrawer(id){
     <div class="d-row"><span class="k">Product</span><span class="v"><b>${esc(l.product)}</b></span></div>
     <div class="d-row"><span class="k">Volume</span><span class="v">${esc(l.volume)||'—'}</span></div>
     <div class="d-row"><span class="k">Temperature</span><span class="v"><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></span></div>
-    <div class="d-row"><span class="k">Sales rep</span><span class="v"><span class="rep-mini" style="justify-content:flex-end"><span class="avatar" style="background:${repColor(l.rep)}">${r.id==='walkin'?'＋':initials(r.name)}</span>${esc(r.name)}</span></span></div>
     <div class="d-row"><span class="k">Event</span><span class="v">${esc(l.event)}</span></div>
     ${l.notes?`<div class="d-row"><span class="k">Notes</span><span class="v" style="max-width:250px">${esc(l.notes)}</span></div>`:''}
     <div class="btn-row">
       ${l.mobile?`<button class="btn btn-light sm" data-copy="${esc(l.mobile)}">📋 Copy mobile</button>`:''}
       ${l.email?`<button class="btn btn-light sm" data-copy="${esc(l.email)}">📋 Copy email</button>`:''}
-      <button class="btn btn-ghost sm" data-del="${l.id}">Delete entry</button>
+      ${canDelete()?`<button class="btn btn-ghost sm" data-del="${l.id}">Delete entry</button>`:''}
     </div>`;
   $('#drawerWrap').hidden=false;
 }
 function closeDrawer(){$('#drawerWrap').hidden=true;drawerId=null}
 $('#drawerClose').addEventListener('click',closeDrawer);
 $('#drawerBackdrop').addEventListener('click',closeDrawer);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 $('#drawerBody').addEventListener('click',e=>{
   const c=e.target.closest('[data-copy]');
   if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast('Copied: '+c.dataset.copy));return}
@@ -759,7 +841,7 @@ function exportRows(){
     'Mobile':l.mobile,'Email':l.email,
     'Category':l.category,'Product':l.product,'Est. Volume':l.volume||'',
     'Priority':l.priority,'Notes':l.notes||'',
-    'Sales Rep':repById(l.rep).name,'Event / Source':l.event
+    'Event / Source':l.event
   }));
 }
 function slug(s){return (s||'leads').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
@@ -777,7 +859,7 @@ function exportXLSX(){
   const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
   if(!window.XLSX){toast('Excel library unavailable offline — exporting CSV instead','warn');return exportCSV()}
   const ws=XLSX.utils.json_to_sheet(rows);
-  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:10},{wch:28},{wch:14},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:9},{wch:34},{wch:20},{wch:26}];
+  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:10},{wch:28},{wch:14},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:9},{wch:34},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');
   XLSX.writeFile(wb,exportName('xlsx'));
   toast(`Exported ${rows.length} entries to Excel 📊`);
@@ -785,6 +867,7 @@ function exportXLSX(){
 $('#exportXlsxBtn').addEventListener('click',exportXLSX);
 $('#exportCsvBtn').addEventListener('click',exportCSV);
 $('#clearAllBtn').addEventListener('click',e=>{
+  if(!canDelete())return;
   const b=e.currentTarget;
   if(b.dataset.armed){leads=[];save();updateCounts();renderTable();renderStats();
     b.dataset.armed='';b.classList.remove('armed');b.textContent='Clear all';toast('All entries cleared','danger')}
@@ -795,16 +878,16 @@ $('#clearAllBtn').addEventListener('click',e=>{
 /* demo data */
 $('#demoBtn').addEventListener('click',()=>{
   const samples=[
-    ['Dr. Sofia Aguilar','Doctor','St. Camillus Medical Center','Makati','+63 917 555 0142','saguilar@stcamillus.org','Imaging Solution','Portable Ultrasound System','Medium (11–50 units)','Hot','rep-marco','Expanding imaging dept next quarter.'],
-    ['Nurse Jonah Pascual','Nurse','Bagong Silang District Hospital','Caloocan','+63 928 555 0177','','Medical Disposables & Consumables','Nitrile Examination Gloves','Bulk (50+ units)','Warm','rep-priya','Monthly replenishment contract.'],
-    ['Ms. Karen Uy','Admin','Holy Cross Diagnostic Clinic','Davao','+63 915 555 0126','k.uy@holycrossdx.ph','Laboratory Solution','Rapid Test Kits','Distributor / reseller inquiry','Hot','rep-grace','Wants reseller pricing for Mindanao.'],
-    ['Dr. Miguel Tan','Doctor','San Roque Family Clinic','Cebu','+63 917 555 0199','migtan@gmail.com','Diagnostic Solution','12-Lead ECG Machine','Small (1–10 units)','Warm','rep-dan','Comparing two brands; needs demo.'],
-    ['Mr. Luis Fernandez','Allied / Other','MedCore Procurement Group','Quezon City','+63 906 555 0163','luis.f@medcore.com','Sterilization & Infection Control','Tabletop Autoclave','Medium (11–50 units)','Cold','rep-dan','Central supply for 5 clinics; long timeline.'],
-    ['Nurse Amanda Reyes','Nurse','Villa Serena Care Home','Antipolo','+63 939 555 0114','','Patient Care Solution','Infusion & Syringe Pumps','Sample request','Warm','rep-ana','Requested samples for new ward.']
+    ['Dr. Sofia Aguilar','Doctor','St. Camillus Medical Center','Makati','+63 917 555 0142','saguilar@stcamillus.org','Imaging Solution','Portable Ultrasound System','Medium (11–50 units)','Hot','Expanding imaging dept next quarter.'],
+    ['Nurse Jonah Pascual','Nurse','Bagong Silang District Hospital','Caloocan','+63 928 555 0177','','Medical Disposables & Consumables','Nitrile Examination Gloves','Bulk (50+ units)','Warm','Monthly replenishment contract.'],
+    ['Ms. Karen Uy','Admin','Holy Cross Diagnostic Clinic','Davao','+63 915 555 0126','k.uy@holycrossdx.ph','Laboratory Solution','Rapid Test Kits','Distributor / reseller inquiry','Hot','Wants reseller pricing for Mindanao.'],
+    ['Dr. Miguel Tan','Doctor','San Roque Family Clinic','Cebu','+63 917 555 0199','migtan@gmail.com','Diagnostic Solution','12-Lead ECG Machine','Small (1–10 units)','Warm','Comparing two brands; needs demo.'],
+    ['Mr. Luis Fernandez','Allied / Other','MedCore Procurement Group','Quezon City','+63 906 555 0163','luis.f@medcore.com','Sterilization & Infection Control','Tabletop Autoclave','Medium (11–50 units)','Cold','Central supply for 5 clinics; long timeline.'],
+    ['Nurse Amanda Reyes','Nurse','Villa Serena Care Home','Antipolo','+63 939 555 0114','','Patient Care Solution','Infusion & Syringe Pumps','Sample request','Warm','Requested samples for new ward.']
   ];
   samples.forEach((s,i)=>{const d=new Date();d.setDate(d.getDate()-Math.floor(i/2));d.setHours(9+i*2,(i*17)%60,0,0);
     leads.push({id:uid(),ts:d.toISOString(),name:s[0],role:s[1],facility:s[2],city:s[3],mobile:s[4],email:s[5],
-      category:s[6],product:s[7],volume:s[8],priority:s[9],rep:s[10],notes:s[11],event:settings.event})});
+      category:s[6],product:s[7],volume:s[8],priority:s[9],notes:s[10],event:settings.event})});
   save();updateCounts();renderTable();renderStats();toast('Sample data loaded — try the Excel export!');
 });
 $('#goCaptureBtn').addEventListener('click',()=>switchView('capture'));
@@ -813,8 +896,8 @@ $('#goCaptureBtn').addEventListener('click',()=>switchView('capture'));
 function qrURL(){
   let base=($('#qrBase').value.trim()||location.href.split('?')[0].split('#')[0]);
   const p=new URLSearchParams();
-  const ev=$('#qrEvent').value.trim(),rp=$('#qrRep').value;
-  if(ev)p.set('evt',ev);if(rp)p.set('rep',rp);
+  const ev=$('#qrEvent').value.trim();
+  if(ev)p.set('evt',ev);
   const qs=p.toString();
   return qs?base+(base.includes('?')?'&':'?')+qs:base;
 }
@@ -833,7 +916,7 @@ function renderQR(){
   const url=qrURL();$('#urlPreview').textContent=url;
   drawQR($('#qrCanvas'),url,264);
 }
-['qrBase','qrEvent','qrRep'].forEach(id=>$('#'+id).addEventListener('input',renderQR));
+['qrBase','qrEvent'].forEach(id=>$('#'+id).addEventListener('input',renderQR));
 $('#qrEvent').value=settings.event;
 if(location.protocol==='file:')$('#fileWarn').style.display='block';
 $('#dlQrBtn').addEventListener('click',()=>{
@@ -857,27 +940,24 @@ $('#printQrBtn').addEventListener('click',()=>{
     <div class="ev">${esc($('#qrEvent').value||settings.event)}</div>
     <h1>SCAN TO REGISTER YOUR VISIT</h1>
     <img src="${c.toDataURL()}" alt="QR code">
-    <p>30 seconds — get our latest catalog, show pricing, and a specialist follow-up.</p>
+    <p>30 seconds — get our latest catalog, show pricing, and a follow-up.</p>
     <div class="band">🩺 VTC Booth · Medical Solutions</div>
     <script>window.onload=function(){window.print()}<\/script></body></html>`);
   w.document.close();
 });
 $('#testLinkBtn').addEventListener('click',()=>{location.href=qrURL()});
 
-/* QR deep-link params (?evt= & ?rep=) */
+/* QR deep-link param (?evt=) */
 (function(){
   const p=new URLSearchParams(location.search);
   if(p.get('evt')){$('#evEvent').value=p.get('evt');settings.event=p.get('evt');
-    localStorage.setItem(LS_EVT,settings.event);$('#railEvent').textContent=settings.event;$('#qrEvent').value=p.get('evt');}
-  if(p.get('rep')){const m=REPS.find(r=>r.id===p.get('rep')||r.name.toLowerCase()===p.get('rep').toLowerCase());
-    if(m){const rb=$('#rc-'+m.id);rb&&(rb.checked=true)}}
-  if(p.get('evt')||p.get('rep')){
+    localStorage.setItem(LS_EVT,settings.event);$('#railEvent').textContent=settings.event;$('#qrEvent').value=p.get('evt');
     $('#scanBanner').hidden=false;
-    $('#scanBannerTxt').textContent='Welcome! This form is ready for you'+(p.get('evt')?` — ${p.get('evt')}`:'')+'.';
-  }
+    $('#scanBannerTxt').textContent='Welcome! This form is ready for you — '+p.get('evt')+'.';}
 })();
 
 updateCounts();
+applyAuth();
 </script>
 </body>
 </html>
