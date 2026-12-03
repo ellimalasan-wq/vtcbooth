@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VTC Booth — Visitor Registration</title>
+<title>Variance Trading Corporation — Booth Visitor Registration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -14,6 +14,7 @@
   --paper:#F3F7F5; --panel:#FFFFFF; --ink:#122E28; --pine:#0A322C; --pine-2:#0E3F37;
   --teal:#0E7C66; --teal-d:#0A5F4E; --teal-soft:#E3F1EC; --amber:#F2A31B; --amber-soft:#FDF0DA;
   --coral:#E4572E; --cold:#3E7CB1; --line:#D8E5DF; --mut:#5E7A72; --mut-2:#8AA099;
+  --vgreen:#22A447; --vblue:#2E3F8F;
   --r-panel:16px; --r-input:10px; --shadow:0 10px 30px rgba(10,50,44,.08);
   --font-d:'Bricolage Grotesque',sans-serif; --font-b:'IBM Plex Sans',sans-serif; --font-m:'IBM Plex Mono',monospace;
 }
@@ -36,13 +37,24 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(8deg)}}
 ::selection{background:rgba(14,124,102,.22)}
 
-/* ── guest header ── */
-.guest-header{display:none;align-items:center;justify-content:space-between;padding:15px clamp(16px,4vw,42px);
-  background:linear-gradient(170deg,var(--pine),var(--pine-2));color:#fff;position:relative;z-index:2}
-body.role-guest .guest-header{display:flex}
-.staff-link{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#CFE6DE;
-  font:600 12.5px var(--font-b);border-radius:99px;padding:8px 16px;cursor:pointer;transition:.2s}
-.staff-link:hover{background:rgba(255,255,255,.24);color:#fff}
+/* ── logo ── */
+.logo-chip{background:#fff;border-radius:12px;padding:7px 12px;display:inline-flex;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.logo-svg{display:block}
+.logo-md{height:62px;width:100px}
+.logo-lg{height:96px;width:154px;margin:0 auto}
+.logo-xl{height:118px;width:189px}
+.brand-col{display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.brand-tag{font:italic 500 11.5px var(--font-b);color:#9FC4B8;letter-spacing:.02em}
+
+/* ── visitor branding (guest only) ── */
+.visitor-brand{display:none;flex-direction:column;align-items:center;gap:10px;margin:4px 0 28px;text-align:center}
+body.role-guest .visitor-brand{display:flex}
+.visitor-tag{font:italic 500 14.5px var(--font-b);color:var(--mut);letter-spacing:.02em}
+.staff-float{position:fixed;top:16px;right:20px;z-index:40;display:none;align-items:center;gap:7px;
+  background:#fff;border:1.5px solid var(--line);color:var(--mut);font:600 12.5px var(--font-b);
+  border-radius:99px;padding:8px 16px;cursor:pointer;transition:.2s;box-shadow:0 6px 16px rgba(10,50,44,.12)}
+.staff-float:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px)}
+body.role-guest .staff-float{display:inline-flex}
 
 /* ── role-based layout ── */
 body.role-guest .rail{display:none}
@@ -52,11 +64,6 @@ body.role-guest main{max-width:780px;margin:0 auto}
 .app{position:relative;z-index:1;display:grid;grid-template-columns:262px 1fr;min-height:100vh}
 .rail{background:linear-gradient(170deg,var(--pine) 0%,var(--pine-2) 100%);color:#EAF4F0;padding:26px 20px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
 .rail::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(300px 200px at 20% 0%,rgba(255,255,255,.06),transparent 70%)}
-.brand{display:flex;gap:12px;align-items:center}
-.brand svg{flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
-.brand-name{font-family:var(--font-d);font-weight:800;font-size:22px;letter-spacing:.5px;line-height:1}
-.brand-name b{color:var(--amber);font-weight:800}
-.brand-sub{font-family:var(--font-m);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8FB8AC;margin-top:5px}
 nav{display:flex;flex-direction:column;gap:6px}
 .nav-btn{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:#BCD6CE;font:600 14px var(--font-b);cursor:pointer;text-align:left;transition:.22s;position:relative}
 .nav-btn svg{flex:none;opacity:.85}
@@ -91,9 +98,8 @@ main{padding:34px clamp(20px,4vw,52px) 80px;max-width:1160px;width:100%}
 h1{font-family:var(--font-d);font-weight:800;font-size:clamp(30px,3.6vw,44px);line-height:1.04;letter-spacing:-.5px}
 h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);line-height:1.08;letter-spacing:-.3px}
 .head-side{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.intro{max-width:640px;color:var(--mut);font-size:15px;margin:-12px 0 26px}
+.intro{max-width:680px;color:var(--mut);font-size:15px;margin:-12px 0 26px}
 .chip{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--font-m);border-radius:99px;padding:7px 13px;background:var(--teal-soft);color:var(--teal-d)}
-.chip.amber{background:var(--amber-soft);color:#8A5B06}
 .scan-banner{display:flex;gap:10px;align-items:center;background:var(--amber-soft);border:1px solid #F0D9AC;color:#6E4A05;border-radius:12px;padding:11px 15px;font-size:13.5px;font-weight:500;margin-bottom:20px;animation:viewIn .4s both}
 
 .form-stack{display:flex;flex-direction:column;gap:22px;max-width:920px}
@@ -121,7 +127,6 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .seg-group label{cursor:pointer;border:1.5px solid var(--line);border-radius:99px;padding:9px 17px;font:600 13px var(--font-b);color:var(--mut);background:#FBFDFC;transition:.2s;user-select:none}
 .seg-group label:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px)}
 .seg-group input:checked+label{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 5px 14px rgba(10,50,44,.28)}
-.seg-group.err label{border-color:rgba(228,87,46,.5)}
 .submit-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:920px}
 .submit-note{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid transparent;border-radius:12px;padding:12px 22px;font:600 14px var(--font-b);cursor:pointer;transition:.2s;text-decoration:none}
@@ -155,8 +160,6 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .login-backdrop{position:absolute;inset:0;background:rgba(10,50,44,.55);backdrop-filter:blur(3px);animation:fadeIn .25s both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .login-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(380px,92%);background:#fff;border-radius:20px;padding:32px 30px;box-shadow:0 24px 60px rgba(10,50,44,.4);animation:popIn .4s cubic-bezier(.2,1.4,.4,1) both;display:flex;flex-direction:column;gap:14px}
-.login-card .brand{justify-content:center;margin-bottom:4px}
-.login-card .brand svg{filter:none}
 .login-card h3{font-family:var(--font-d);font-weight:800;font-size:22px;text-align:center}
 .login-sub{text-align:center;color:var(--mut);font-size:13px;margin-top:-8px;margin-bottom:4px}
 .login-error{background:#FDE8E2;color:#B93A12;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:500;text-align:center}
@@ -176,7 +179,7 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .toolbar select:focus{border-color:var(--teal)}
 .count-txt{font:500 12px var(--font-m);color:var(--mut);margin-left:auto;white-space:nowrap}
 .table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow);overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:820px}
+table{width:100%;border-collapse:collapse;min-width:780px}
 thead th{font:600 10.5px var(--font-m);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:14px 16px;border-bottom:2px solid var(--line);background:#FAFCFB;white-space:nowrap}
 tbody td{padding:13px 16px;border-bottom:1px solid #EAF2EE;vertical-align:middle}
 tbody tr{transition:background .15s;animation:rowIn .35s ease both;cursor:pointer}
@@ -186,7 +189,6 @@ tbody tr:last-child td{border-bottom:0}
 .td-day{font-weight:600;font-size:13px}
 .td-time{font:500 11.5px var(--font-m);color:var(--mut)}
 .td-name b{font-size:14px}
-.td-name .role-tag{font:600 10px var(--font-m);background:var(--amber-soft);color:#8A5B06;border-radius:5px;padding:2px 6px;margin-left:7px;text-transform:uppercase;letter-spacing:.06em}
 .td-name .fac{font-size:12px;color:var(--mut);margin-top:2px}
 .td-contact{font-size:12.5px;color:var(--mut)}
 .td-contact b{color:var(--ink);font-weight:500;display:block;font-size:13px}
@@ -245,9 +247,10 @@ tbody tr:last-child td{border-bottom:0}
   .rail nav{flex-direction:row;margin-left:auto}
   .nav-btn{padding:9px 13px;border-radius:9px}
   .nav-btn.active::before{display:none}
-  .ecg,.rail-foot .tiny,.rail-foot .clock{display:none}
+  .ecg,.rail-foot .tiny,.rail-foot .clock,.brand-tag{display:none}
   .rail-foot{flex-direction:row;align-items:center;border:0;padding:0;margin-left:8px;gap:8px}
   .rail-user{padding:6px 10px}
+  .logo-md{height:44px;width:71px}
   .qr-grid{grid-template-columns:1fr}
 }
 @media (max-width:640px){
@@ -258,45 +261,29 @@ tbody tr:last-child td{border-bottom:0}
   .submit-row{flex-direction:column;align-items:stretch}
   .btn-xl{width:100%}
   .count-txt{margin-left:0}
+  .logo-xl{height:92px;width:148px}
+  .staff-float{top:12px;right:12px;padding:7px 13px}
 }
 </style>
 </head>
 <body class="role-guest">
+<svg id="logoHost" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <div class="ambient" aria-hidden="true">
   <span class="p1">+</span><span class="p2">+</span><span class="p3">+</span><span class="p4">+</span><span class="p5">+</span>
 </div>
 
-<!-- guest-only header -->
-<header class="guest-header">
-  <div class="brand">
-    <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
-      <rect x="2" y="2" width="40" height="40" rx="11" fill="#0E7C66"/>
-      <path d="M9 24h6l3-9 5 16 4-11 2 4h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <div>
-      <div class="brand-name"><b>VTC</b> BOOTH</div>
-      <div class="brand-sub">Medical Solutions Desk</div>
-    </div>
-  </div>
-  <button class="staff-link" id="openLoginBtn">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
-    Staff
-  </button>
-</header>
+<!-- discreet staff entry (guest view only) -->
+<button class="staff-float" id="openLoginBtn">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+  Staff
+</button>
 
 <div class="app">
   <!-- ═══ RAIL (staff only) ═══ -->
   <aside class="rail">
-    <div class="brand">
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <rect x="2" y="2" width="40" height="40" rx="11" fill="#0E7C66"/>
-        <rect x="2" y="2" width="40" height="40" rx="11" stroke="rgba(255,255,255,.25)"/>
-        <path d="M9 24h6l3-9 5 16 4-11 2 4h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div>
-        <div class="brand-name"><b>VTC</b> BOOTH</div>
-        <div class="brand-sub">Medical Solutions Desk</div>
-      </div>
+    <div class="brand-col">
+      <span class="logo-chip"><svg viewBox="0 0 340 212" class="logo-svg logo-md" role="img" aria-label="Variance Trading Corporation"><use href="#vtcLogo"></use></svg></span>
+      <div class="brand-tag">"where healthcare is a commitment"</div>
     </div>
     <nav>
       <button class="nav-btn" data-view="capture" id="navCapture">
@@ -338,16 +325,17 @@ tbody tr:last-child td{border-bottom:0}
   <main>
     <!-- VISITOR FORM -->
     <section class="view" id="view-capture">
+      <div class="visitor-brand">
+        <svg viewBox="0 0 340 212" class="logo-svg logo-xl" role="img" aria-label="Variance Trading Corporation"><use href="#vtcLogo"></use></svg>
+        <div class="visitor-tag">"where healthcare is a commitment"</div>
+      </div>
       <div class="view-head">
         <div>
-          <div class="eyebrow">Visitor Registration · Takes 30 Seconds</div>
+          <div class="eyebrow">Visitor Registration</div>
           <h1>Welcome to the VTC Booth</h1>
         </div>
-        <div class="head-side">
-          <span class="chip" id="todayChip">✓ 0 visitors today</span>
-        </div>
       </div>
-      <p class="intro">Tell us a little about yourself and what you're looking for — we'll send you our latest catalog, show pricing, and follow up on the solutions you're interested in.</p>
+      <p class="intro">Please outline your clinical or operational objectives. This will allow us to follow up promptly with targeted solutions that best support your organization's goals.</p>
 
       <div class="scan-banner" id="scanBanner" hidden>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>
@@ -359,17 +347,8 @@ tbody tr:last-child td{border-bottom:0}
           <div class="panel-head"><span class="step">01</span><h3>Your details</h3><span class="req">* required</span></div>
           <div class="grid">
             <div class="field"><label for="fName">Full name <em>*</em></label><input id="fName" type="text" placeholder="e.g. Dr. Maria Santos" autocomplete="name"></div>
-            <div class="field"><label>I am a <em>*</em></label>
-              <div class="seg-group" id="roleGroup">
-                <input type="radio" name="role" id="rDoc" value="Doctor"><label for="rDoc">Doctor</label>
-                <input type="radio" name="role" id="rNur" value="Nurse"><label for="rNur">Nurse</label>
-                <input type="radio" name="role" id="rAdm" value="Admin"><label for="rAdm">Admin</label>
-                <input type="radio" name="role" id="rOth" value="Allied / Other"><label for="rOth">Allied / Other</label>
-              </div>
-            </div>
-            <div class="field"><label for="fFacility">Hospital / Clinic / Facility <em>*</em></label><input id="fFacility" type="text" placeholder="e.g. St. Camillus Medical Center"></div>
-            <div class="field"><label for="fCity">City / Region</label><input id="fCity" type="text" placeholder="e.g. Manila"></div>
             <div class="field"><label for="fMobile">Mobile number <em>*</em></label><input id="fMobile" type="tel" placeholder="+63 917 000 0000"></div>
+            <div class="field"><label for="fFacility">Hospital / Clinic / Facility</label><input id="fFacility" type="text" placeholder="e.g. St. Camillus Medical Center"></div>
             <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" placeholder="name@hospital.org"></div>
           </div>
         </div>
@@ -392,15 +371,14 @@ tbody tr:last-child td{border-bottom:0}
                 <option>Distributor / reseller inquiry</option>
               </select>
             </div>
-            <div class="field"><label for="evEvent">Event</label><input id="evEvent" type="text"></div>
-            <div class="field full"><label>When are you planning to get these?</label>
+            <div class="field"><label>When are you planning to get these?</label>
               <div class="seg-group">
-                <input type="radio" name="priority" id="pCold" value="Cold"><label for="pCold">Just exploring for now</label>
-                <input type="radio" name="priority" id="pWarm" value="Warm" checked><label for="pWarm">Within the next few months</label>
-                <input type="radio" name="priority" id="pHot" value="Hot"><label for="pHot" style="color:#B93A12">As soon as possible — active requirement</label>
+                <input type="radio" name="priority" id="pCold" value="Cold"><label for="pCold">Just exploring</label>
+                <input type="radio" name="priority" id="pWarm" value="Warm" checked><label for="pWarm">Next few months</label>
+                <input type="radio" name="priority" id="pHot" value="Hot"><label for="pHot" style="color:#B93A12">ASAP — active requirement</label>
               </div>
             </div>
-            <div class="field full"><label for="fNotes">Anything else you'd like us to know?</label><textarea id="fNotes" placeholder="Timeline, current supplier, specific specs…"></textarea></div>
+            <div class="field full"><label for="fNotes">Clinical or operational objectives</label><textarea id="fNotes" placeholder="e.g., equipping a new ICU wing, standardizing consumables, annual supply pricing…"></textarea></div>
           </div>
         </div>
 
@@ -436,6 +414,7 @@ tbody tr:last-child td{border-bottom:0}
           <h2>Captured leads</h2>
         </div>
         <div class="head-side">
+          <span class="chip" id="todayChip">✓ 0 captured today</span>
           <button class="btn btn-light sm" id="exportCsvBtn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
             CSV</button>
@@ -541,12 +520,7 @@ tbody tr:last-child td{border-bottom:0}
 <div class="login-wrap" id="loginModal" hidden>
   <div class="login-backdrop" id="loginBackdrop"></div>
   <div class="login-card">
-    <div class="brand">
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <rect x="2" y="2" width="40" height="40" rx="11" fill="#0E7C66"/>
-        <path d="M9 24h6l3-9 5 16 4-11 2 4h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
+    <svg viewBox="0 0 340 212" class="logo-svg logo-lg" role="img" aria-label="Variance Trading Corporation"><use href="#vtcLogo"></use></svg>
     <h3>Staff Access</h3>
     <p class="login-sub">Sign in to view the dashboard</p>
     <div class="field"><label>Username</label><input id="loginUser" type="text" autocomplete="username" placeholder="your username"></div>
@@ -569,23 +543,16 @@ tbody tr:last-child td{border-bottom:0}
 <div id="toasts"></div>
 
 <script>
-/* ═══════════ CONFIG — edit these for your team ═══════════ */
-
-/* USERS: role is 'superadmin' (full power incl. delete) or 'admin' (view all, no delete). */
+/* ═══════════ CONFIG ═══════════ */
 const USERS = [
   { user:'super', pass:'vtc2026',  role:'superadmin', name:'Super Admin' },
   { user:'admin', pass:'booth2026', role:'admin',     name:'Booth Admin' },
-  // add more admins if needed, e.g.:
-  // { user:'marketing', pass:'change-me', role:'admin', name:'Marketing Team' },
 ];
-
-/* Which pages each role can open. */
 const ROLE_ACCESS = {
   guest:      ['capture'],
   admin:      ['capture','leads','qr'],
   superadmin: ['capture','leads','qr'],
 };
-
 const CATALOG = [
   {cat:'Imaging Solution', items:['Portable Ultrasound System','Digital X-Ray Unit','Doppler Ultrasound','Imaging Workstation (PACS)']},
   {cat:'Diagnostic Solution', items:['12-Lead ECG Machine','Pulse Oximeter','Fetal Doppler','Blood Pressure Monitor','Capnograph']},
@@ -595,7 +562,34 @@ const CATALOG = [
   {cat:'Sterilization & Infection Control', items:['Tabletop Autoclave','Sterilization Pouches & Rolls','UV Sterilizer Cabinet','Disinfectant Solutions']},
   {cat:'Medical Disposables & Consumables', items:['Syringes & Needles','IV Cannulas & Giving Sets','Nitrile Examination Gloves','Wound Care Dressings','Surgical Face Masks']},
 ];
-/* ═════════════════════════════════════════════════════════ */
+
+/* Variance Trading Corporation logo (inline SVG symbol, reused everywhere) */
+const LOGO_SYMBOL = `
+<symbol id="vtcLogo" viewBox="0 0 340 212">
+  <defs>
+    <linearGradient id="vgGlobe" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E6DB4"/><stop offset=".45" stop-color="#3E97C8"/>
+      <stop offset=".75" stop-color="#63BE4F"/><stop offset="1" stop-color="#D3DD4A"/>
+    </linearGradient>
+    <radialGradient id="vgShadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#1B3FA0" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#1B3FA0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="170" cy="136" rx="58" ry="11" fill="url(#vgShadow)"/>
+  <path d="M12 132 C 78 106 132 99 166 99 L 166 106 C 122 108 66 118 18 138 Z" fill="#2E5FA3"/>
+  <path d="M328 132 C 262 106 208 99 174 99 L 174 106 C 218 108 274 118 322 138 Z" fill="#22A447"/>
+  <circle cx="170" cy="62" r="56" fill="url(#vgGlobe)"/>
+  <g fill="none" stroke="#8FE0F0" stroke-width="1.5" opacity=".85">
+    <circle cx="170" cy="62" r="56"/>
+    <ellipse cx="170" cy="62" rx="42" ry="56"/><ellipse cx="170" cy="62" rx="24" ry="56"/><ellipse cx="170" cy="62" rx="8" ry="56"/>
+    <ellipse cx="170" cy="62" rx="56" ry="42"/><ellipse cx="170" cy="62" rx="56" ry="24"/><ellipse cx="170" cy="62" rx="56" ry="8"/>
+  </g>
+  <text x="170" y="182" text-anchor="middle" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="8" fill="#22A447">VARIANCE</text>
+  <text x="170" y="206" text-anchor="middle" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="5" fill="#2E3F8F">TRADING CORPORATION</text>
+</symbol>`;
+document.getElementById('logoHost').innerHTML='<defs>'+LOGO_SYMBOL+'</defs>';
+/* ══════════════════════════════ */
 
 const LS_KEY='vtcbooth.v1', LS_EVT='vtcbooth.event';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -637,7 +631,7 @@ function applyAuth(){
   $$('.nav-btn').forEach(b=>{ b.style.display=(ROLE_ACCESS[role]||[]).includes(b.dataset.view)?'':'none'; });
   const ub=$('#railUserBox');
   if(auth){ ub.hidden=false; $('#railUser').textContent=auth.name;
-    const rr=$('#railRole'); rr.textContent=role==='superadmin'?'Super Admin · Full access':'Admin · No delete';
+    const rr=$('#railRole'); rr.textContent=role==='superadmin'?'Super Admin':'Admin';
     rr.classList.toggle('super',role==='superadmin'); }
   else ub.hidden=true;
   $('#clearAllBtn').hidden = role!=='superadmin';
@@ -673,13 +667,11 @@ setInterval(()=>{const d=new Date();
   $('#clock').textContent=d.toLocaleTimeString([],{hour12:false})+' · '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 },1000);
 $('#railEvent').textContent=settings.event;
-$('#evEvent').value=settings.event;
 
 /* build selects */
 CATALOG.forEach(c=>$('#fCategory').add(new Option(c.cat,c.cat)));
 CATALOG.forEach(c=>$('#fCat').add(new Option(c.cat,c.cat)));
 
-/* category → product dependency */
 $('#fCategory').addEventListener('change',e=>{
   const cat=CATALOG.find(c=>c.cat===e.target.value), p=$('#fProduct');
   p.innerHTML='';
@@ -690,43 +682,40 @@ $('#fCategory').addEventListener('change',e=>{
 });
 
 function mark(el,bad){el.classList.toggle('err',bad);return !bad}
-$('#leadForm').addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('err');
-  if(e.target.name==='role')$('#roleGroup').classList.remove('err');});
+$('#leadForm').addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('err')});
 
 $('#leadForm').addEventListener('submit',e=>{
   e.preventDefault();
   const g=id=>$('#'+id).value.trim();
-  const role=$('input[name=role]:checked')?.value||'';
   const pri=$('input[name=priority]:checked')?.value||'Warm';
   let ok=true;
   ok=mark($('#fName'),!g('fName'))&&ok;
-  ok=mark($('#fFacility'),!g('fFacility'))&&ok;
   ok=mark($('#fMobile'),g('fMobile').replace(/\D/g,'').length<7)&&ok;
   ok=mark($('#fEmail'),g('fEmail')&&!/^\S+@\S+\.\S+$/.test(g('fEmail')))&&ok;
   ok=mark($('#fCategory'),!g('fCategory'))&&ok;
   ok=mark($('#fProduct'),!$('#fProduct').value)&&ok;
-  if(!role){$('#roleGroup').classList.add('err');ok=false}
   if(!ok){toast('Please complete the highlighted fields','warn');
     const firstErr=$('.err');firstErr&&firstErr.scrollIntoView({behavior:'smooth',block:'center'});return}
 
   const lead={id:uid(),ts:new Date().toISOString(),
-    name:g('fName'),role,facility:g('fFacility'),city:g('fCity'),
+    name:g('fName'),facility:g('fFacility'),
     mobile:g('fMobile'),email:g('fEmail'),
     category:g('fCategory'),product:$('#fProduct').value,volume:$('#fVolume').value,
-    notes:g('fNotes'),priority:pri,event:g('evEvent')||settings.event};
+    notes:g('fNotes'),priority:pri,event:settings.event};
   leads.unshift(lead);save();
-  settings.event=lead.event;localStorage.setItem(LS_EVT,settings.event);
-  $('#railEvent').textContent=settings.event;
   updateCounts();
   $('#successSub').textContent=`Thank you, ${lead.name.split(' ')[0]||''}! Our team has your details — expect our catalog and a follow-up soon.`;
-  $('#successChips').innerHTML=`<span>${esc(lead.product)}</span><span>${esc(lead.facility)}</span><span>📩 We'll reach out</span>`;
+  const chips=[`<span>${esc(lead.product)}</span>`];
+  if(lead.facility)chips.push(`<span>${esc(lead.facility)}</span>`);
+  chips.push(`<span>📩 We'll reach out</span>`);
+  $('#successChips').innerHTML=chips.join('');
   $('#leadForm').hidden=true;$('#successPanel').hidden=false;
   $('#successPanel').scrollIntoView({behavior:'smooth',block:'center'});
 });
 $('#nextLeadBtn').addEventListener('click',()=>{
   $('#successPanel').hidden=true;const f=$('#leadForm');f.hidden=false;f.reset();
   const p=$('#fProduct');p.disabled=true;p.innerHTML='<option value="">Choose a category first…</option>';
-  $('#evEvent').value=settings.event;$('#fName').focus();
+  $('#fName').focus();
 });
 
 function countUp(el,to){const from=+el.dataset.cur||0;if(from===to){el.textContent=to;return}
@@ -737,7 +726,7 @@ function countUp(el,to){const from=+el.dataset.cur||0;if(from===to){el.textConte
 const isToday=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()};
 function updateCounts(){
   $('#navCount').textContent=leads.length;
-  $('#todayChip').textContent='✓ '+leads.filter(l=>isToday(l.ts)).length+' visitors today';
+  $('#todayChip').textContent='✓ '+leads.filter(l=>isToday(l.ts)).length+' captured today';
 }
 function renderStats(){
   countUp($('#statTotal'),leads.length);
@@ -752,7 +741,7 @@ function visibleLeads(){
   return leads.filter(l=>{
     if(filters.cat&&l.category!==filters.cat)return false;
     if(filters.pri&&l.priority!==filters.pri)return false;
-    if(filters.q){const hay=[l.name,l.facility,l.product,l.category,l.email,l.mobile,l.city].join(' ').toLowerCase();
+    if(filters.q){const hay=[l.name,l.facility,l.product,l.category,l.email,l.mobile].join(' ').toLowerCase();
       if(!hay.includes(filters.q))return false}
     return true;
   }).sort((a,b)=>b.ts.localeCompare(a.ts));
@@ -768,8 +757,8 @@ function renderTable(){
     return `<tr data-id="${l.id}" style="animation-delay:${Math.min(i,12)*35}ms">
       <td><div class="td-day">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
           <div class="td-time">${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></td>
-      <td class="td-name"><b>${esc(l.name)}</b><span class="role-tag">${esc(l.role)}</span>
-          <div class="fac">${esc(l.facility)}${l.city?' · '+esc(l.city):''}</div></td>
+      <td class="td-name"><b>${esc(l.name)}</b>
+          <div class="fac">${esc(l.facility)||'—'}</div></td>
       <td class="td-contact"><b>${esc(l.mobile)}</b>${esc(l.email)||'<span style="color:#C0CFC9">no email</span>'}</td>
       <td class="td-prod"><b>${esc(l.product)}</b><span class="cat">${esc(l.category)}${l.volume?' · '+esc(l.volume):''}</span></td>
       <td><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></td>
@@ -806,8 +795,7 @@ function openDrawer(id){
   $('#drawerBody').innerHTML=`
     <h3>${esc(l.name)}</h3>
     <div class="sub">${l.id} · ${d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}</div>
-    <div class="d-row"><span class="k">Role</span><span class="v">${esc(l.role)}</span></div>
-    <div class="d-row"><span class="k">Facility</span><span class="v">${esc(l.facility)}${l.city?'<br>'+esc(l.city):''}</span></div>
+    <div class="d-row"><span class="k">Facility</span><span class="v">${esc(l.facility)||'—'}</span></div>
     <div class="d-row"><span class="k">Mobile</span><span class="v">${esc(l.mobile)}</span></div>
     <div class="d-row"><span class="k">Email</span><span class="v">${esc(l.email)||'—'}</span></div>
     <div class="d-row"><span class="k">Category</span><span class="v">${esc(l.category)}</span></div>
@@ -815,7 +803,7 @@ function openDrawer(id){
     <div class="d-row"><span class="k">Volume</span><span class="v">${esc(l.volume)||'—'}</span></div>
     <div class="d-row"><span class="k">Temperature</span><span class="v"><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></span></div>
     <div class="d-row"><span class="k">Event</span><span class="v">${esc(l.event)}</span></div>
-    ${l.notes?`<div class="d-row"><span class="k">Notes</span><span class="v" style="max-width:250px">${esc(l.notes)}</span></div>`:''}
+    ${l.notes?`<div class="d-row"><span class="k">Objectives</span><span class="v" style="max-width:250px">${esc(l.notes)}</span></div>`:''}
     <div class="btn-row">
       ${l.mobile?`<button class="btn btn-light sm" data-copy="${esc(l.mobile)}">📋 Copy mobile</button>`:''}
       ${l.email?`<button class="btn btn-light sm" data-copy="${esc(l.email)}">📋 Copy email</button>`:''}
@@ -837,10 +825,10 @@ function exportRows(){
   return visibleLeads().map(l=>({
     'Lead ID':l.id,
     'Captured':new Date(l.ts).toLocaleString(),
-    'Name':l.name,'Role':l.role,'Facility':l.facility,'City':l.city,
+    'Name':l.name,'Facility':l.facility||'',
     'Mobile':l.mobile,'Email':l.email,
     'Category':l.category,'Product':l.product,'Est. Volume':l.volume||'',
-    'Priority':l.priority,'Notes':l.notes||'',
+    'Priority':l.priority,'Objectives / Notes':l.notes||'',
     'Event / Source':l.event
   }));
 }
@@ -859,7 +847,7 @@ function exportXLSX(){
   const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
   if(!window.XLSX){toast('Excel library unavailable offline — exporting CSV instead','warn');return exportCSV()}
   const ws=XLSX.utils.json_to_sheet(rows);
-  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:10},{wch:28},{wch:14},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:9},{wch:34},{wch:26}];
+  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:28},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:9},{wch:38},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');
   XLSX.writeFile(wb,exportName('xlsx'));
   toast(`Exported ${rows.length} entries to Excel 📊`);
@@ -878,16 +866,16 @@ $('#clearAllBtn').addEventListener('click',e=>{
 /* demo data */
 $('#demoBtn').addEventListener('click',()=>{
   const samples=[
-    ['Dr. Sofia Aguilar','Doctor','St. Camillus Medical Center','Makati','+63 917 555 0142','saguilar@stcamillus.org','Imaging Solution','Portable Ultrasound System','Medium (11–50 units)','Hot','Expanding imaging dept next quarter.'],
-    ['Nurse Jonah Pascual','Nurse','Bagong Silang District Hospital','Caloocan','+63 928 555 0177','','Medical Disposables & Consumables','Nitrile Examination Gloves','Bulk (50+ units)','Warm','Monthly replenishment contract.'],
-    ['Ms. Karen Uy','Admin','Holy Cross Diagnostic Clinic','Davao','+63 915 555 0126','k.uy@holycrossdx.ph','Laboratory Solution','Rapid Test Kits','Distributor / reseller inquiry','Hot','Wants reseller pricing for Mindanao.'],
-    ['Dr. Miguel Tan','Doctor','San Roque Family Clinic','Cebu','+63 917 555 0199','migtan@gmail.com','Diagnostic Solution','12-Lead ECG Machine','Small (1–10 units)','Warm','Comparing two brands; needs demo.'],
-    ['Mr. Luis Fernandez','Allied / Other','MedCore Procurement Group','Quezon City','+63 906 555 0163','luis.f@medcore.com','Sterilization & Infection Control','Tabletop Autoclave','Medium (11–50 units)','Cold','Central supply for 5 clinics; long timeline.'],
-    ['Nurse Amanda Reyes','Nurse','Villa Serena Care Home','Antipolo','+63 939 555 0114','','Patient Care Solution','Infusion & Syringe Pumps','Sample request','Warm','Requested samples for new ward.']
+    ['Dr. Sofia Aguilar','St. Camillus Medical Center','+63 917 555 0142','saguilar@stcamillus.org','Imaging Solution','Portable Ultrasound System','Medium (11–50 units)','Hot','Expanding imaging dept next quarter.'],
+    ['Nurse Jonah Pascual','Bagong Silang District Hospital','+63 928 555 0177','','Medical Disposables & Consumables','Nitrile Examination Gloves','Bulk (50+ units)','Warm','Monthly replenishment contract.'],
+    ['Ms. Karen Uy','Holy Cross Diagnostic Clinic','+63 915 555 0126','k.uy@holycrossdx.ph','Laboratory Solution','Rapid Test Kits','Distributor / reseller inquiry','Hot','Wants reseller pricing for Mindanao.'],
+    ['Dr. Miguel Tan','San Roque Family Clinic','+63 917 555 0199','migtan@gmail.com','Diagnostic Solution','12-Lead ECG Machine','Small (1–10 units)','Warm','Comparing two brands; needs demo.'],
+    ['Mr. Luis Fernandez','MedCore Procurement Group','+63 906 555 0163','luis.f@medcore.com','Sterilization & Infection Control','Tabletop Autoclave','Medium (11–50 units)','Cold','Central supply for 5 clinics; long timeline.'],
+    ['Nurse Amanda Reyes','Villa Serena Care Home','+63 939 555 0114','','Patient Care Solution','Infusion & Syringe Pumps','Sample request','Warm','Requested samples for new ward.']
   ];
   samples.forEach((s,i)=>{const d=new Date();d.setDate(d.getDate()-Math.floor(i/2));d.setHours(9+i*2,(i*17)%60,0,0);
-    leads.push({id:uid(),ts:d.toISOString(),name:s[0],role:s[1],facility:s[2],city:s[3],mobile:s[4],email:s[5],
-      category:s[6],product:s[7],volume:s[8],priority:s[9],notes:s[10],event:settings.event})});
+    leads.push({id:uid(),ts:d.toISOString(),name:s[0],facility:s[1],mobile:s[2],email:s[3],
+      category:s[4],product:s[5],volume:s[6],priority:s[7],notes:s[8],event:settings.event})});
   save();updateCounts();renderTable();renderStats();toast('Sample data loaded — try the Excel export!');
 });
 $('#goCaptureBtn').addEventListener('click',()=>switchView('capture'));
@@ -930,18 +918,22 @@ $('#printQrBtn').addEventListener('click',()=>{
   const c=document.createElement('canvas');if(!drawQR(c,qrURL(),860))return;
   const w=window.open('','_blank');if(!w)return toast('Pop-up blocked — allow pop-ups to print','warn');
   w.document.write(`<!DOCTYPE html><html><head><title>VTC Booth Sign</title><style>
-    body{font-family:Arial,sans-serif;text-align:center;padding:48px 24px;color:#0A322C}
-    h1{font-size:40px;margin:18px 0 6px;letter-spacing:-1px}
-    .ev{font-size:20px;color:#0E7C66;font-weight:bold}
-    p{font-size:17px;color:#555;margin-top:14px}
-    img{width:340px;border-radius:10px;margin-top:10px}
-    .band{background:#0E7C66;color:#fff;display:inline-block;padding:10px 30px;border-radius:99px;font-size:20px;font-weight:bold;margin-top:22px}
-    @media print{body{padding:30px}}</style></head><body>
+    body{font-family:Arial,sans-serif;text-align:center;padding:44px 24px;color:#0A322C}
+    h1{font-size:38px;margin:14px 0 6px;letter-spacing:-1px}
+    .ev{font-size:20px;color:#0E7C66;font-weight:bold;margin-top:8px}
+    p{font-size:17px;color:#555;margin-top:12px}
+    img{width:330px;border-radius:10px;margin-top:8px}
+    .band{background:#0E7C66;color:#fff;display:inline-block;padding:10px 30px;border-radius:99px;font-size:19px;font-weight:bold;margin-top:20px}
+    .tag{font-style:italic;color:#445;margin-top:10px;font-size:15px}
+    @media print{body{padding:28px}}</style></head><body>
+    <svg width="0" height="0"><defs>${LOGO_SYMBOL}</defs></svg>
+    <svg viewBox="0 0 340 212" width="250"><use href="#vtcLogo"></use></svg>
+    <div class="tag">"where healthcare is a commitment"</div>
     <div class="ev">${esc($('#qrEvent').value||settings.event)}</div>
     <h1>SCAN TO REGISTER YOUR VISIT</h1>
     <img src="${c.toDataURL()}" alt="QR code">
-    <p>30 seconds — get our latest catalog, show pricing, and a follow-up.</p>
-    <div class="band">🩺 VTC Booth · Medical Solutions</div>
+    <p>30 seconds — get our latest catalog, show pricing, and a prompt follow-up.</p>
+    <div class="band">🩺 Booth Visitor Registration</div>
     <script>window.onload=function(){window.print()}<\/script></body></html>`);
   w.document.close();
 });
@@ -950,7 +942,7 @@ $('#testLinkBtn').addEventListener('click',()=>{location.href=qrURL()});
 /* QR deep-link param (?evt=) */
 (function(){
   const p=new URLSearchParams(location.search);
-  if(p.get('evt')){$('#evEvent').value=p.get('evt');settings.event=p.get('evt');
+  if(p.get('evt')){settings.event=p.get('evt');
     localStorage.setItem(LS_EVT,settings.event);$('#railEvent').textContent=settings.event;$('#qrEvent').value=p.get('evt');
     $('#scanBanner').hidden=false;
     $('#scanBannerTxt').textContent='Welcome! This form is ready for you — '+p.get('evt')+'.';}
