@@ -1,5 +1,5 @@
 const COOKIE = "__Host-vtcbooth_session";
-const ITERATIONS = 310000;
+const ITERATIONS = 100000;
 export function json(data,status=200,headers={}) {
   return new Response(JSON.stringify(data),{status,headers:{
     "Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",
@@ -23,7 +23,7 @@ export async function passwordHash(password) {
 export async function verifyPassword(password,stored) {
   try{
     const [scheme,rounds,saltText,expectedText]=stored.split("$"),iterations=Number(rounds);
-    if(scheme!=="pbkdf2_sha256"||!Number.isInteger(iterations)||iterations<100000||iterations>1000000)return false;
+    if(scheme!=="pbkdf2_sha256"||!Number.isInteger(iterations)||iterations<100000||iterations>100000)return false;
     const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
     const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unb64(saltText),iterations},key,256);
     const a=new Uint8Array(bits),b=unb64(expectedText);if(a.length!==b.length)return false;
