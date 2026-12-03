@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variance Trading Corporation — Booth Visitor Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --paper:#F3F7F5; --panel:#FFFFFF; --ink:#122E28; --pine:#0A322C; --pine-2:#0E3F37;
+  --teal:#0E7C66; --teal-d:#0A5F4E; --teal-soft:#E3F1EC; --amber:#F2A31B; --amber-soft:#FDF0DA;
+  --coral:#E4572E; --cold:#3E7CB1; --line:#D8E5DF; --mut:#5E7A72; --mut-2:#8AA099;
+  --r-panel:16px; --r-input:10px; --shadow:0 10px 30px rgba(10,50,44,.08);
+  --font-d:'Bricolage Grotesque',sans-serif; --font-b:'IBM Plex Sans',sans-serif; --font-m:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(14,124,102,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(14,124,102,.055) 1px,transparent 1px);
+  background-size:34px 34px}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(600px 420px at 8% -5%,rgba(14,124,102,.10),transparent 60%),
+             radial-gradient(700px 500px at 105% 108%,rgba(242,163,27,.12),transparent 60%)}
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient span{position:absolute;font-family:var(--font-d);font-weight:800;color:rgba(14,124,102,.09);animation:float 9s ease-in-out infinite}
+.ambient .p1{top:12%;left:36%;font-size:54px}
+.ambient .p2{top:64%;left:58%;font-size:34px;animation-delay:-3s;color:rgba(242,163,27,.14)}
+.ambient .p3{top:30%;left:86%;font-size:44px;animation-delay:-5s}
+.ambient .p4{top:82%;left:22%;font-size:30px;animation-delay:-7s;color:rgba(242,163,27,.12)}
+.ambient .p5{top:8%;left:70%;font-size:26px;animation-delay:-2s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(8deg)}}
+::selection{background:rgba(14,124,102,.22)}
+
+/* ── logo ── */
+.logo-chip{background:#fff;border-radius:12px;padding:7px 12px;display:inline-flex;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.logo-svg{display:block}
+.logo-md{height:62px;width:100px}
+.logo-lg{height:96px;width:154px;margin:0 auto}
+.logo-visit{height:66px;width:106px}
+.brand-col{display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.brand-tag{font:italic 500 11.5px var(--font-b);color:#9FC4B8;letter-spacing:.02em}
+.visit-logo{margin-bottom:20px}
+.visit-tag{font:italic 500 13.5px var(--font-b);color:var(--mut);margin-top:7px;letter-spacing:.02em}
+
+/* ── staff link (light context) ── */
+.staff-link{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);color:var(--mut);
+  font:600 12.5px var(--font-b);border-radius:99px;padding:8px 16px;cursor:pointer;transition:.2s}
+.staff-link:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px)}
+/* Staff access stays hidden until server-side authentication is deployed. */
+.staff-link{display:none!important}
+body:not(.role-guest) .staff-link{display:none}
+
+/* ── role-based layout ── */
+body.role-guest .rail{display:none}
+body.role-guest .app{grid-template-columns:1fr}
+body.role-guest main{max-width:780px;margin:0 auto}
+
+.app{position:relative;z-index:1;display:grid;grid-template-columns:262px 1fr;min-height:100vh}
+.rail{background:linear-gradient(170deg,var(--pine) 0%,var(--pine-2) 100%);color:#EAF4F0;padding:26px 20px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
+.rail::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(300px 200px at 20% 0%,rgba(255,255,255,.06),transparent 70%)}
+nav{display:flex;flex-direction:column;gap:6px}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:#BCD6CE;font:600 14px var(--font-b);cursor:pointer;text-align:left;transition:.22s;position:relative}
+.nav-btn svg{flex:none;opacity:.85}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(3px)}
+.nav-btn.active{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.nav-btn.active::before{content:"";position:absolute;left:-20px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--amber)}
+.nav-pill{margin-left:auto;font:600 11px var(--font-m);background:var(--amber);color:var(--pine);border-radius:99px;padding:2px 8px;min-width:24px;text-align:center}
+.ecg{margin-top:auto;padding:6px 0;opacity:.9}
+.ecg svg{width:100%;display:block}
+.ecg .base{stroke:rgba(255,255,255,.18);stroke-width:2;fill:none}
+.ecg .live{stroke:var(--amber);stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:70 700;animation:ecg 3.4s linear infinite;filter:drop-shadow(0 0 5px rgba(242,163,27,.6))}
+@keyframes ecg{from{stroke-dashoffset:770}to{stroke-dashoffset:0}}
+.rail-foot{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
+.rail-user{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.09);border-radius:11px;padding:10px 12px}
+.ru-role{font:600 11px var(--font-m);color:#CFE6DE;text-transform:uppercase;letter-spacing:.14em}
+.ru-role.super{color:var(--amber)}
+.logout-btn{width:32px;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#CFE6DE;display:grid;place-items:center;cursor:pointer;transition:.2s;flex:none}
+.logout-btn:hover{background:var(--coral);color:#fff}
+.clock{font:500 13px var(--font-m);color:#9FC4B8;letter-spacing:.06em}
+.tiny{font-size:10.5px;color:#7FA396;line-height:1.4}
+
+main{padding:34px clamp(20px,4vw,52px) 80px;max-width:1160px;width:100%}
+.view{animation:viewIn .35s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+#view-capture .head-side{align-self:flex-start}
+.eyebrow{font:600 11px var(--font-m);letter-spacing:.22em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--amber);border-radius:2px}
+h1{font-family:var(--font-d);font-weight:800;font-size:clamp(30px,3.6vw,44px);line-height:1.04;letter-spacing:-.5px}
+h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);line-height:1.08;letter-spacing:-.3px}
+.head-side{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.intro{max-width:680px;color:var(--mut);font-size:15px;margin:-12px 0 26px}
+.chip{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--font-m);border-radius:99px;padding:7px 13px;background:var(--teal-soft);color:var(--teal-d)}
+.scan-banner{display:flex;gap:10px;align-items:center;background:var(--amber-soft);border:1px solid #F0D9AC;color:#6E4A05;border-radius:12px;padding:11px 15px;font-size:13.5px;font-weight:500;margin-bottom:20px;animation:viewIn .4s both}
+
+.form-stack{display:flex;flex-direction:column;gap:22px;max-width:920px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow);padding:24px 26px;position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--teal),var(--amber))}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.step{font:600 12px var(--font-m);color:#fff;background:var(--pine);border-radius:8px;padding:5px 9px;letter-spacing:.08em}
+.panel-head h3{font-family:var(--font-d);font-weight:700;font-size:18px}
+.panel-head .req{margin-left:auto;font:500 11px var(--font-m);color:var(--mut-2);letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font:600 12.5px var(--font-b);color:var(--pine);display:flex;gap:4px}
+.field label em{color:var(--coral);font-style:normal}
+.field input,.field select,.field textarea{width:100%;height:45px;border:1.5px solid var(--line);border-radius:var(--r-input);padding:0 13px;font:400 14.5px var(--font-b);color:var(--ink);background:#FBFDFC;transition:border-color .2s,box-shadow .2s,background .2s;outline:none}
+.field textarea{height:auto;min-height:82px;padding:11px 13px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:#B9D2CA}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3.5px rgba(14,124,102,.14);background:#fff}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230E7C66' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.field select:disabled{opacity:.5;cursor:not-allowed}
+.field .err{border-color:var(--coral)!important;box-shadow:0 0 0 3.5px rgba(228,87,46,.13)!important;background:#FFF8F6}
+.field .hint{font-size:11.5px;color:var(--mut-2)}
+.seg-group{display:flex;gap:8px;flex-wrap:wrap}
+.seg-group input{position:absolute;opacity:0;pointer-events:none}
+.seg-group label{cursor:pointer;border:1.5px solid var(--line);border-radius:99px;padding:9px 17px;font:600 13px var(--font-b);color:var(--mut);background:#FBFDFC;transition:.2s;user-select:none}
+.seg-group label:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px)}
+.seg-group input:checked+label{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 5px 14px rgba(10,50,44,.28)}
+.submit-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:920px}
+.submit-note{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid transparent;border-radius:12px;padding:12px 22px;font:600 14px var(--font-b);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.65;cursor:wait;transform:none}
+.btn-primary{background:var(--pine);color:#fff;box-shadow:0 8px 20px rgba(10,50,44,.28)}
+.btn-primary:hover{background:var(--teal-d);transform:translateY(-2px);box-shadow:0 12px 26px rgba(10,50,44,.34)}
+.btn-xl{padding:16px 34px;font-size:16px;border-radius:14px;font-family:var(--font-d);font-weight:700;letter-spacing:.02em}
+.btn-light{background:#fff;border-color:var(--line);color:var(--pine)}
+.btn-light:hover{border-color:var(--teal);color:var(--teal-d);transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,50,44,.1)}
+.btn-amber{background:var(--amber);color:#4A2F00;box-shadow:0 6px 16px rgba(242,163,27,.35)}
+.btn-amber:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn-ghost{background:transparent;color:var(--mut);border-color:transparent}
+.btn-ghost:hover{color:var(--coral);background:#FBEDE8}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.btn.armed{background:var(--coral)!important;color:#fff!important;border-color:var(--coral)!important}
+
+.success-panel{max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:44px 40px;text-align:center;animation:popIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.check-wrap{width:84px;height:84px;margin:0 auto 18px}
+.check-wrap circle{fill:none;stroke:var(--teal);stroke-width:4;stroke-dasharray:230;stroke-dashoffset:230;animation:draw .7s .1s ease forwards}
+.check-wrap path{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s .6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.success-panel h3{font-family:var(--font-d);font-size:26px;font-weight:800;margin-bottom:6px}
+.success-panel .sub{color:var(--mut);font-size:14px;margin-bottom:20px}
+.sum-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:26px}
+.sum-chips span{font:600 12px var(--font-m);background:var(--teal-soft);color:var(--teal-d);border-radius:8px;padding:7px 11px}
+.success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ── login modal (flex-centered so it can never drift off-center) ── */
+.login-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.login-wrap[hidden]{display:none}
+.login-backdrop{position:absolute;inset:0;background:rgba(10,50,44,.55);backdrop-filter:blur(3px);animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.login-card{position:relative;z-index:1;width:min(380px,92%);max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px;padding:32px 30px;box-shadow:0 24px 60px rgba(10,50,44,.4);animation:popIn .4s cubic-bezier(.2,1.4,.4,1) both;display:flex;flex-direction:column;gap:14px}
+.login-card h3{font-family:var(--font-d);font-weight:800;font-size:22px;text-align:center}
+.login-sub{text-align:center;color:var(--mut);font-size:13px;margin-top:-8px;margin-bottom:4px}
+.login-error{background:#FDE8E2;color:#B93A12;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:500;text-align:center}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:15px;box-shadow:var(--shadow);transition:.25s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(10,50,44,.13)}
+.stat .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+.stat .num{font-family:var(--font-d);font-weight:800;font-size:30px;line-height:1}
+.stat .lbl{font:600 10.5px var(--font-m);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:4px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{position:relative;flex:1;min-width:200px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut-2)}
+.search input{width:100%;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 13px 0 39px;font:400 14px var(--font-b);background:#fff;outline:none;transition:.2s}
+.search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,102,.13)}
+.toolbar select{height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 32px 0 12px;font:500 13px var(--font-b);background:#fff;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230E7C66' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;outline:none}
+.toolbar select:focus{border-color:var(--teal)}
+.count-txt{font:500 12px var(--font-m);color:var(--mut);margin-left:auto;white-space:nowrap}
+.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow);overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:780px}
+thead th{font:600 10.5px var(--font-m);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:14px 16px;border-bottom:2px solid var(--line);background:#FAFCFB;white-space:nowrap}
+tbody td{padding:13px 16px;border-bottom:1px solid #EAF2EE;vertical-align:middle}
+tbody tr{transition:background .15s;animation:rowIn .35s ease both;cursor:pointer}
+tbody tr:hover{background:#F3FAF7}
+tbody tr:last-child td{border-bottom:0}
+@keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.td-day{font-weight:600;font-size:13px}
+.td-time{font:500 11.5px var(--font-m);color:var(--mut)}
+.td-name b{font-size:14px}
+.td-name .fac{font-size:12px;color:var(--mut);margin-top:2px}
+.td-contact{font-size:12.5px;color:var(--mut)}
+.td-contact b{color:var(--ink);font-weight:500;display:block;font-size:13px}
+.td-prod b{font-size:13.5px}
+.td-prod .cat{font:500 10.5px var(--font-m);color:var(--teal);letter-spacing:.03em;display:block;margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--font-b);border-radius:99px;padding:5px 11px;text-transform:uppercase;letter-spacing:.05em}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-hot{background:#FDE8E2;color:#B93A12}
+.b-warm{background:var(--amber-soft);color:#8A5B06}
+.b-cold{background:#E4EEF7;color:#2B5E8C}
+.icon-btn{width:32px;height:32px;border:0;border-radius:8px;background:transparent;display:inline-grid;place-items:center;cursor:pointer;color:var(--mut);transition:.18s;font:600 10.5px var(--font-m)}
+.icon-btn:hover{background:var(--teal-soft);color:var(--teal-d)}
+.icon-btn.danger:hover{background:#FDE8E2;color:var(--coral)}
+.icon-btn.armed{width:auto;padding:0 10px;background:var(--coral);color:#fff}
+.empty{padding:64px 30px;text-align:center}
+.empty svg{margin-bottom:18px;opacity:.9}
+.empty h4{font-family:var(--font-d);font-size:22px;font-weight:700;margin-bottom:6px}
+.empty p{color:var(--mut);font-size:14px;margin-bottom:22px}
+.empty .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.qr-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+.url-preview{font:500 12px var(--font-m);background:#F4F8F6;border:1px dashed #BFD6CE;border-radius:10px;padding:11px 13px;word-break:break-all;color:var(--teal-d);margin-top:14px}
+.qr-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow);padding:28px;text-align:center;position:relative;overflow:hidden}
+.qr-card::after{content:"BOOTH SIGN";position:absolute;top:16px;right:-32px;background:var(--amber);color:#4A2F00;font:700 10px var(--font-m);letter-spacing:.18em;padding:5px 36px;transform:rotate(38deg)}
+#qrCanvasWrap{display:flex;justify-content:center;padding:14px 0 6px}
+#qrCanvasWrap canvas{border-radius:8px;image-rendering:pixelated;max-width:100%}
+.qr-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.tips{margin-top:22px;background:var(--amber-soft);border:1px solid #F0D9AC;border-radius:var(--r-panel);padding:20px 22px;grid-column:1/-1}
+.tips h4{font-family:var(--font-d);font-size:15px;font-weight:700;color:#6E4A05;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.tips li{font-size:13px;color:#7A5510;margin:5px 0 0 18px}
+.warn-note{font-size:12px;color:var(--coral);margin-top:8px;font-weight:500;display:none}
+
+.drawer-wrap{position:fixed;inset:0;z-index:60}
+.backdrop{position:absolute;inset:0;background:rgba(10,50,44,.45);backdrop-filter:blur(2px);animation:fadeIn .25s both}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--panel);box-shadow:-16px 0 50px rgba(10,50,44,.25);padding:28px;overflow-y:auto;animation:slideIn .32s cubic-bezier(.2,1,.3,1) both}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.drawer h3{font-family:var(--font-d);font-size:23px;font-weight:800;margin-bottom:2px;padding-right:40px}
+.drawer .sub{font:500 11px var(--font-m);color:var(--mut);letter-spacing:.08em;margin-bottom:20px}
+.d-row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.d-row .k{font:600 10.5px var(--font-m);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding-top:2px;flex:none}
+.d-row .v{text-align:right;font-weight:500;word-break:break-word}
+.drawer .btn-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.close-x{position:absolute;top:20px;right:20px;width:34px;height:34px;border:0;border-radius:9px;background:var(--teal-soft);color:var(--teal-d);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.2s}
+.close-x:hover{background:var(--pine);color:#fff;transform:rotate(90deg)}
+
+#toasts{position:fixed;bottom:22px;right:22px;z-index:99;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--pine);color:#fff;border-radius:12px;padding:13px 18px;font-size:13.5px;font-weight:500;box-shadow:0 12px 32px rgba(10,50,44,.4);display:flex;gap:10px;align-items:center;animation:toastIn .35s cubic-bezier(.2,1.2,.4,1) both;max-width:340px}
+.toast.warn{background:#8A5B06}.toast.danger{background:var(--coral)}
+.toast.out{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px)}}
+
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .rail{position:relative;height:auto;flex-direction:row;align-items:center;gap:16px;padding:14px 18px;flex-wrap:wrap}
+  .rail nav{flex-direction:row;margin-left:auto}
+  .nav-btn{padding:9px 13px;border-radius:9px}
+  .nav-btn.active::before{display:none}
+  .ecg,.rail-foot .tiny,.rail-foot .clock,.brand-tag{display:none}
+  .rail-foot{flex-direction:row;align-items:center;border:0;padding:0;margin-left:8px;gap:8px}
+  .rail-user{padding:6px 10px}
+  .logo-md{height:44px;width:71px}
+  .qr-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  main{padding:24px 16px 70px}
+  .grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr}
+  .panel{padding:19px 17px}
+  .submit-row{flex-direction:column;align-items:stretch}
+  .btn-xl{width:100%}
+  .count-txt{margin-left:0}
+  .logo-visit{height:54px;width:87px}
+}
+</style>
+</head>
+<body class="role-guest">
+<svg id="logoHost" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div class="ambient" aria-hidden="true">
+  <span class="p1">+</span><span class="p2">+</span><span class="p3">+</span><span class="p4">+</span><span class="p5">+</span>
+</div>
+
+<div class="app">
+  <!-- ═══ RAIL (staff only) ═══ -->
+  <aside class="rail">
+    <div class="brand-col">
+      <span class="logo-chip"><svg viewBox="0 0 340 212" class="logo-svg logo-md" role="img" aria-label="Variance Trading Corporation"><use href="#vtcLogo"></use></svg></span>
+      <div class="brand-tag">"where healthcare is a commitment"</div>
+    </div>
+    <nav>
+      <button class="nav-btn" data-view="capture" id="navCapture">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Visitor Form
+      </button>
+      <button class="nav-btn" data-view="leads" id="navLeads">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Lead Bank <span class="nav-pill" id="navCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="qr" id="navQr">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg>
+        QR Studio
+      </button>
+    </nav>
+    <div class="ecg" aria-hidden="true">
+      <svg viewBox="0 0 260 48">
+        <path class="base" d="M0 26 H34 L40 26 44 12 50 40 56 26 H96 L102 26 106 10 112 42 118 26 H158 L164 26 168 14 174 38 180 26 H260"/>
+        <path class="live" d="M0 26 H34 L40 26 44 12 50 40 56 26 H96 L102 26 106 10 112 42 118 26 H158 L164 26 168 14 174 38 180 26 H260"/>
+      </svg>
+    </div>
+    <div class="rail-foot">
+      <div class="rail-user" id="railUserBox" hidden>
+        <div class="ru-role" id="railRole"></div>
+        <button class="logout-btn" id="logoutBtn" title="Sign out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
+      <p class="tiny">App Developed By VTC MIS Team</p>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main>
+    <!-- VISITOR FORM -->
+    <section class="view" id="view-capture">
+      <div class="view-head">
+        <div>
+          <div class="visit-logo">
+            <svg viewBox="0 0 340 212" class="logo-svg logo-visit" role="img" aria-label="Variance Trading Corporation"><use href="#vtcLogo"></use></svg>
+            <div class="visit-tag">"where healthcare is a commitment"</div>
+          </div>
+          <div class="eyebrow">Visitor Registration</div>
+          <h1>Welcome to the VTC Booth</h1>
+        </div>
+        <div class="head-side">
+          <button class="staff-link" id="openLoginBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            Staff
+          </button>
+        </div>
+      </div>
+      <p class="intro">Please outline your clinical or operational objectives. This will allow us to follow up promptly with targeted solutions that best support your organization's goals.</p>
+
+      <div class="scan-banner" id="scanBanner" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg>
+        <span id="scanBannerTxt">Welcome! This form is ready for you.</span>
+      </div>
+
+      <form id="leadForm" class="form-stack" novalidate>
+        <div class="panel">
+          <div class="panel-head"><span class="step">01</span><h3>Your details</h3><span class="req">* required</span></div>
+          <div class="grid">
+            <div class="field"><label for="fName">Full name <em>*</em></label><input id="fName" type="text" placeholder="e.g. Dr. Maria Santos" autocomplete="name"></div>
+            <div class="field"><label for="fMobile">Mobile number <em>*</em></label><input id="fMobile" type="tel" placeholder="+63 917 000 0000"></div>
+            <div class="field"><label for="fFacility">Hospital / Clinic / Facility</label><input id="fFacility" type="text" placeholder="e.g. St. Camillus Medical Center"></div>
+            <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" placeholder="name@hospital.org"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="step">02</span><h3>Solutions you're interested in</h3><span class="req">* required</span></div>
+          <div class="grid">
+            <div class="field"><label for="fCategory">Product category <em>*</em></label>
+              <select id="fCategory"><option value="">Select a solution…</option></select>
+            </div>
+            <div class="field"><label for="fProduct">Product name <em>*</em></label>
+              <select id="fProduct" disabled><option value="">Choose a category first…</option></select>
+              <span class="hint" id="prodHint">Products shown depend on the category you pick.</span>
+            </div>
+            <div class="field"><label for="fVolume">How much do you need?</label>
+              <select id="fVolume">
+                <option value="">Not sure yet</option>
+                <option>Sample request</option><option>Small (1–10 units)</option>
+                <option>Medium (11–50 units)</option><option>Bulk (50+ units)</option>
+                <option>Distributor / reseller inquiry</option>
+              </select>
+            </div>
+            <div class="field"><label>When are you planning to get these?</label>
+              <div class="seg-group">
+                <input type="radio" name="priority" id="pCold" value="Cold"><label for="pCold">Just exploring</label>
+                <input type="radio" name="priority" id="pWarm" value="Warm" checked><label for="pWarm">Next few months</label>
+                <input type="radio" name="priority" id="pHot" value="Hot"><label for="pHot" style="color:#B93A12">ASAP — active requirement</label>
+              </div>
+            </div>
+            <div class="field full"><label for="fNotes">Clinical or operational objectives</label><textarea id="fNotes" placeholder="e.g., equipping a new ICU wing, standardizing consumables, annual supply pricing…"></textarea></div>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <div class="submit-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Your details are securely submitted to VTC for follow-up.
+          </div>
+          <button type="submit" class="btn btn-primary btn-xl">Send My Details
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="success-panel" id="successPanel" hidden>
+        <div class="check-wrap">
+          <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M27 43l10 10 20-22"/></svg>
+        </div>
+        <h3>Thank you! You're all set.</h3>
+        <p class="sub" id="successSub">Our team has your details — expect our catalog and a follow-up soon.</p>
+        <div class="sum-chips" id="successChips"></div>
+        <div class="success-actions">
+          <button class="btn btn-primary" id="nextLeadBtn">＋ Register another visitor</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEAD BANK (staff) -->
+    <section class="view" id="view-leads" hidden>
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Lead Bank · Internal</div>
+          <h2>Captured leads</h2>
+        </div>
+        <div class="head-side">
+          <span class="chip" id="todayChip">✓ 0 captured today</span>
+          <button class="btn btn-light sm" id="exportCsvBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            CSV</button>
+          <button class="btn btn-amber sm" id="exportXlsxBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            Export Excel (.xlsx)</button>
+          <button class="btn btn-ghost sm" id="clearAllBtn">Clear all</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><div class="ic" style="background:var(--teal-soft);color:var(--teal-d)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM21 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div><div class="num" id="statTotal" data-cur="0">0</div><div class="lbl">Total leads</div></div></div>
+        <div class="stat"><div class="ic" style="background:var(--amber-soft);color:#8A5B06"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <div><div class="num" id="statToday" data-cur="0">0</div><div class="lbl">Captured today</div></div></div>
+        <div class="stat"><div class="ic" style="background:#FDE8E2;color:#B93A12"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22c4.4 0 8-3.6 8-8 0-5-4-8-5-11-.7 2-1.6 3-3 4-.5-1.7-1-3-3-4 0 3-5 5.5-5 11 0 4.4 3.6 8 8 8z"/></svg></div>
+          <div><div class="num" id="statHot" data-cur="0">0</div><div class="lbl">Hot leads</div></div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="fSearch" placeholder="Search name, facility, product, email…">
+        </div>
+        <select id="fCat"><option value="">All categories</option></select>
+        <select id="fPri"><option value="">All temps</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
+        <span class="count-txt" id="countTxt"></span>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table id="leadsTable">
+          <thead><tr>
+            <th>Captured</th><th>Visitor</th><th>Contact</th><th>Interest</th><th>Temp</th><th style="width:70px"></th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="emptyState" hidden>
+          <svg width="76" height="76" viewBox="0 0 76 76" fill="none">
+            <rect x="14" y="10" width="48" height="58" rx="8" fill="#fff" stroke="#D8E5DF" stroke-width="2.5"/>
+            <rect x="26" y="4" width="24" height="12" rx="5" fill="#0E7C66"/>
+            <path d="M24 34h28M24 44h28M24 54h16" stroke="#C9DCD5" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="58" cy="56" r="13" fill="#F2A31B"/><path d="M58 50v12M52 56h12" stroke="#4A2F00" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <h4>No leads yet</h4>
+          <p>Every scan of your booth QR lands here. Capture your first visitor, or preview with sample data.</p>
+          <div class="row">
+            <button class="btn btn-primary sm" id="goCaptureBtn">＋ Open visitor form</button>
+            <button class="btn btn-light sm" id="demoBtn">Load sample data</button>
+          </div>
+        </div>
+        <div class="empty" id="noResult" hidden style="padding:44px 30px">
+          <h4 style="font-size:18px">No matches</h4>
+          <p style="margin-bottom:0">Try adjusting your search or filters.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR STUDIO (staff) -->
+    <section class="view" id="view-qr" hidden>
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">QR Studio</div>
+          <h2>Print it. Scan it. Connect.</h2>
+        </div>
+        <span class="chip">Visitors scan → form opens on their phone</span>
+      </div>
+      <div class="qr-grid">
+        <div class="panel">
+          <div class="panel-head"><span class="step">QR</span><h3>Booth link</h3></div>
+          <div class="grid">
+            <div class="field full"><label for="qrBase">Deployed app URL</label>
+              <input id="qrBase" type="url" placeholder="https://your-team.pages.dev/">
+              <span class="hint">Where this app is hosted. Leave blank to use the current page address.</span>
+              <span class="warn-note" id="fileWarn">⚠ You're running from a local file — host this page (Cloudflare Pages / GitHub Pages) so phones can open the link. The warning disappears once hosted.</span>
+            </div>
+            <div class="field full"><label for="qrEvent">Event name (pre-fills form)</label><input id="qrEvent" type="text"></div>
+          </div>
+          <div class="url-preview" id="urlPreview">—</div>
+        </div>
+        <div class="qr-card">
+          <div id="qrCanvasWrap"><canvas id="qrCanvas" width="264" height="264"></canvas></div>
+          <div class="qr-actions">
+            <button class="btn btn-primary sm" id="dlQrBtn">⬇ Download PNG</button>
+            <button class="btn btn-light sm" id="printQrBtn">🖨 Print sign</button>
+            <button class="btn btn-light sm" id="testLinkBtn">▶ Test link</button>
+          </div>
+        </div>
+        <div class="tips">
+          <h4>⚡ Booth playbook</h4>
+          <ul>
+            <li>Print the sign at A4 or bigger — mount at eye level and on the reception counter.</li>
+            <li>Change the <b>event name</b> per convention day to generate a fresh, tagged QR.</li>
+            <li>Visitors can also fill the form on your booth tablet — no phone needed.</li>
+            <li>Export the Lead Bank to Excel at the end of each convention day.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="login-wrap" id="loginModal" hidden>
+  <div class="login-backdrop" id="loginBackdrop"></div>
+  <div class="login-card">
+    <svg viewBox="0 0 340 212" class="logo-svg logo-lg" role="img" aria-label="Variance Trading Corporation"><use href="#vtcLogo"></use></svg>
+    <h3>Staff Access</h3>
+    <p class="login-sub">Sign in to view the dashboard</p>
+    <div class="field"><label>Username</label><input id="loginUser" type="text" autocomplete="username" placeholder="your username"></div>
+    <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <div class="login-error" id="loginError" hidden>Invalid username or password.</div>
+    <button class="btn btn-primary" id="loginSubmitBtn" style="width:100%">Sign In</button>
+    <button class="btn btn-ghost" id="loginCancelBtn" style="width:100%">Cancel</button>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-wrap" id="drawerWrap" hidden>
+  <div class="backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <button class="close-x" id="drawerClose">✕</button>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ═══════════ CONFIG ═══════════ */
+// Cloudflare Pages Functions endpoint: same-origin POST /api/leads (D1-backed).
+// Staff authentication is intentionally not implemented in the browser.
+// Never place usernames, passwords, or role permissions in public JavaScript.
+// The staff dashboard remains unavailable until server-side auth endpoints exist.
+/* guest  = visitor form only
+   admin  = Lead Bank + QR Studio (no visitor form, no delete)
+   super  = everything, incl. delete */
+const ROLE_ACCESS = {
+  guest:      ['capture'],
+  admin:      ['leads','qr'],
+  superadmin: ['capture','leads','qr'],
+};
+const CATALOG = [
+  {cat:'Imaging Solution', items:['Portable Ultrasound System','Digital X-Ray Unit','Doppler Ultrasound','Imaging Workstation (PACS)']},
+  {cat:'Diagnostic Solution', items:['12-Lead ECG Machine','Pulse Oximeter','Fetal Doppler','Blood Pressure Monitor','Capnograph']},
+  {cat:'Patient Care Solution', items:['Multi-Parameter Patient Monitor','ICU / Hospital Bed','Infusion & Syringe Pumps','Surgical Suction Machine','Wheelchair']},
+  {cat:'Surgical & OR Solution', items:['Electrosurgical Unit','LED Operating Lamp','Anesthesia Machine','Surgical Instrument Sets']},
+  {cat:'Laboratory Solution', items:['Rapid Test Kits','Hematology Analyzer','Glucose Test Strips','Specimen Collection Supplies']},
+  {cat:'Sterilization & Infection Control', items:['Tabletop Autoclave','Sterilization Pouches & Rolls','UV Sterilizer Cabinet','Disinfectant Solutions']},
+  {cat:'Medical Disposables & Consumables', items:['Syringes & Needles','IV Cannulas & Giving Sets','Nitrile Examination Gloves','Wound Care Dressings','Surgical Face Masks']},
+];
+
+/* Variance Trading Corporation logo (inline SVG symbol, reused everywhere) */
+const LOGO_SYMBOL = `
+<symbol id="vtcLogo" viewBox="0 0 340 212">
+  <defs>
+    <linearGradient id="vgGlobe" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E6DB4"/><stop offset=".45" stop-color="#3E97C8"/>
+      <stop offset=".75" stop-color="#63BE4F"/><stop offset="1" stop-color="#D3DD4A"/>
+    </linearGradient>
+    <radialGradient id="vgShadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#1B3FA0" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#1B3FA0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="170" cy="136" rx="58" ry="11" fill="url(#vgShadow)"/>
+  <path d="M12 132 C 78 106 132 99 166 99 L 166 106 C 122 108 66 118 18 138 Z" fill="#2E5FA3"/>
+  <path d="M328 132 C 262 106 208 99 174 99 L 174 106 C 218 108 274 118 322 138 Z" fill="#22A447"/>
+  <circle cx="170" cy="62" r="56" fill="url(#vgGlobe)"/>
+  <g fill="none" stroke="#8FE0F0" stroke-width="1.5" opacity=".85">
+    <circle cx="170" cy="62" r="56"/>
+    <ellipse cx="170" cy="62" rx="42" ry="56"/><ellipse cx="170" cy="62" rx="24" ry="56"/><ellipse cx="170" cy="62" rx="8" ry="56"/>
+    <ellipse cx="170" cy="62" rx="56" ry="42"/><ellipse cx="170" cy="62" rx="56" ry="24"/><ellipse cx="170" cy="62" rx="56" ry="8"/>
+  </g>
+  <text x="170" y="182" text-anchor="middle" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="8" fill="#22A447">VARIANCE</text>
+  <text x="170" y="206" text-anchor="middle" font-family="'IBM Plex Sans',Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="5" fill="#2E3F8F">TRADING CORPORATION</text>
+</symbol>`;
+document.getElementById('logoHost').innerHTML='<defs>'+LOGO_SYMBOL+'</defs>';
+/* ══════════════════════════════ */
+
+const LS_KEY='vtcbooth.v1', LS_EVT='vtcbooth.event';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'V-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,4).toUpperCase();
+
+// Lead records are loaded from/saved to Cloudflare D1 through /api/leads.
+// Do not use localStorage as the source of truth for visitor registrations.
+let leads=[], settings={event:localStorage.getItem(LS_EVT)||'VTC Booth'};
+let filters={q:'',cat:'',pri:''};
+let currentView='capture';
+
+function toast(msg,type='ok',ms=3200){
+  const t=document.createElement('div');t.className='toast '+(type==='ok'?'':type);
+  t.innerHTML=(type==='ok'?'✅ ':type==='warn'?'⚠️ ':'🗑 ')+esc(msg);
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},ms);
+}
+
+/* ── auth / roles ── */
+function currentAuth(){ return null; }
+const currentRole=()=> 'guest';
+const canDelete=()=>false;
+const roleLabel=()=> 'Guest';
+function openLogin(){
+  toast('Staff access is temporarily unavailable while secure server-side authentication is being configured.','warn',5000);
+}
+function closeLogin(){ $('#loginModal').hidden=true; }
+function doLogin(){ openLogin(); }
+function logout(){ applyAuth(); }
+function applyAuth(){
+  const auth=null; const role='guest';
+  document.body.className='role-'+role;
+  $$('.nav-btn').forEach(b=>{ b.style.display=(ROLE_ACCESS[role]||[]).includes(b.dataset.view)?'':'none'; });
+  const ub=$('#railUserBox');
+  if(auth){ ub.hidden=false;
+    const rr=$('#railRole'); rr.textContent=roleLabel(role);
+    rr.classList.toggle('super',role==='superadmin'); }
+  else ub.hidden=true;
+  $('#clearAllBtn').hidden = role!=='superadmin';
+  const allowed=ROLE_ACCESS[role]||['capture'];
+  const goCap=$('#goCaptureBtn'); if(goCap) goCap.style.display = allowed.includes('capture') ? '' : 'none';
+  const target = role==='guest' ? 'capture' : (currentView==='qr'?'qr':'leads');
+  switchView(allowed.includes(target)?target:allowed[0]);
+}
+$('#openLoginBtn').addEventListener('click',openLogin);
+$('#loginCancelBtn').addEventListener('click',closeLogin);
+$('#loginBackdrop').addEventListener('click',closeLogin);
+$('#loginSubmitBtn').addEventListener('click',doLogin);
+$('#logoutBtn').addEventListener('click',logout);
+$('#loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('#loginUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginPass').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#loginModal').hidden)closeLogin()});
+if(location.hash==='#staff') openLogin();
+
+/* ── navigation (role-guarded) ── */
+function switchView(v){
+  const allowed=ROLE_ACCESS[currentRole()]||['capture'];
+  if(!allowed.includes(v)) v=allowed[0];
+  currentView=v;
+  $$('.view').forEach(el=>el.hidden=true);
+  const t=$('#view-'+v); if(t)t.hidden=false;
+  $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  if(v==='leads'){renderStats();renderTable()}
+  if(v==='qr'){renderQR()}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+setInterval(()=>{const d=new Date();
+  $('#clock').textContent=d.toLocaleTimeString([],{hour12:false})+' · '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+},1000);
+
+/* build selects */
+CATALOG.forEach(c=>$('#fCategory').add(new Option(c.cat,c.cat)));
+CATALOG.forEach(c=>$('#fCat').add(new Option(c.cat,c.cat)));
+
+$('#fCategory').addEventListener('change',e=>{
+  const cat=CATALOG.find(c=>c.cat===e.target.value), p=$('#fProduct');
+  p.innerHTML='';
+  if(!cat){p.disabled=true;p.add(new Option('Choose a category first…',''));return}
+  p.disabled=false;p.add(new Option('Select product…',''));
+  cat.items.forEach(i=>p.add(new Option(i,i)));
+  e.target.classList.remove('err');p.focus();
+});
+
+function mark(el,bad){el.classList.toggle('err',bad);return !bad}
+$('#leadForm').addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('err')});
+
+$('#leadForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const g=id=>$('#'+id).value.trim();
+  const pri=$('input[name=priority]:checked')?.value||'Warm';
+  let ok=true;
+  ok=mark($('#fName'),!g('fName'))&&ok;
+  ok=mark($('#fMobile'),g('fMobile').replace(/\D/g,'').length<7)&&ok;
+  ok=mark($('#fEmail'),g('fEmail')&&!/^\S+@\S+\.\S+$/.test(g('fEmail')))&&ok;
+  ok=mark($('#fCategory'),!g('fCategory'))&&ok;
+  ok=mark($('#fProduct'),!$('#fProduct').value)&&ok;
+  if(!ok){toast('Please complete the highlighted fields','warn');
+    const firstErr=$('.err');firstErr&&firstErr.scrollIntoView({behavior:'smooth',block:'center'});return}
+
+  const lead={
+    name:g('fName'),facility:g('fFacility'),
+    mobile:g('fMobile'),email:g('fEmail'),
+    category:g('fCategory'),product:$('#fProduct').value,volume:$('#fVolume').value,
+    notes:g('fNotes'),priority:pri,event:settings.event
+  };
+  const submitBtn=$('#leadForm button[type="submit"]');
+  const originalLabel=submitBtn.innerHTML;
+  submitBtn.disabled=true;
+  submitBtn.innerHTML='Sending…';
+
+  try{
+    const response=await fetch('/api/leads',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(lead),
+      credentials:'same-origin'
+    });
+    let result;
+    try{result=await response.json()}catch(_){throw new Error('The server returned an unreadable response. Please try again.')}
+    if(!response.ok||!result?.ok||!result?.lead){
+      throw new Error(result?.error||'Registration could not be saved. Please try again.');
+    }
+
+    const savedLead={...lead,...result.lead};
+    leads.unshift(savedLead);
+    updateCounts();
+    $('#successSub').textContent=`Thank you, ${savedLead.name.split(' ')[0]||''}! Our team has your details — expect our catalog and a follow-up soon.`;
+    const chips=[`<span>${esc(savedLead.product)}</span>`];
+    if(savedLead.facility)chips.push(`<span>${esc(savedLead.facility)}</span>`);
+    chips.push(`<span>📩 We'll reach out</span>`);
+    $('#successChips').innerHTML=chips.join('');
+    $('#leadForm').hidden=true;$('#successPanel').hidden=false;
+    $('#successPanel').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(error){
+    console.error('VTC Booth registration error:',error);
+    toast(error.message||'Unable to submit your registration. Please check your connection and try again.','warn',5500);
+  }finally{
+    submitBtn.disabled=false;
+    submitBtn.innerHTML=originalLabel;
+  }
+});
+$('#nextLeadBtn').addEventListener('click',()=>{
+  $('#successPanel').hidden=true;const f=$('#leadForm');f.hidden=false;f.reset();
+  const p=$('#fProduct');p.disabled=true;p.innerHTML='<option value="">Choose a category first…</option>';
+  $('#fName').focus();
+});
+
+function countUp(el,to){const from=+el.dataset.cur||0;if(from===to){el.textContent=to;return}
+  const t0=performance.now(),d=480;
+  (function step(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e);
+    if(p<1)requestAnimationFrame(step);else el.dataset.cur=to})(performance.now());}
+const isToday=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()};
+function updateCounts(){
+  $('#navCount').textContent=leads.length;
+  $('#todayChip').textContent='✓ '+leads.filter(l=>isToday(l.ts)).length+' captured today';
+}
+function renderStats(){
+  countUp($('#statTotal'),leads.length);
+  countUp($('#statToday'),leads.filter(l=>isToday(l.ts)).length);
+  countUp($('#statHot'),leads.filter(l=>l.priority==='Hot').length);
+}
+
+['fSearch','fCat','fPri'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  filters={q:$('#fSearch').value.toLowerCase(),cat:$('#fCat').value,pri:$('#fPri').value};
+  renderTable();}));
+function visibleLeads(){
+  return leads.filter(l=>{
+    if(filters.cat&&l.category!==filters.cat)return false;
+    if(filters.pri&&l.priority!==filters.pri)return false;
+    if(filters.q){const hay=[l.name,l.facility,l.product,l.category,l.email,l.mobile].join(' ').toLowerCase();
+      if(!hay.includes(filters.q))return false}
+    return true;
+  }).sort((a,b)=>b.ts.localeCompare(a.ts));
+}
+function renderTable(){
+  const rows=visibleLeads(),tb=$('#tbody'),del=canDelete();
+  $('#emptyState').hidden=!(leads.length===0);
+  $('#noResult').hidden=!(leads.length>0&&rows.length===0);
+  $('#leadsTable').hidden=!rows.length;
+  $('#countTxt').textContent=leads.length?`Showing ${rows.length} of ${leads.length}`:'';
+  tb.innerHTML=rows.map((l,i)=>{
+    const d=new Date(l.ts);
+    return `<tr data-id="${l.id}" style="animation-delay:${Math.min(i,12)*35}ms">
+      <td><div class="td-day">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
+          <div class="td-time">${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></td>
+      <td class="td-name"><b>${esc(l.name)}</b>
+          <div class="fac">${esc(l.facility)||'—'}</div></td>
+      <td class="td-contact"><b>${esc(l.mobile)}</b>${esc(l.email)||'<span style="color:#C0CFC9">no email</span>'}</td>
+      <td class="td-prod"><b>${esc(l.product)}</b><span class="cat">${esc(l.category)}${l.volume?' · '+esc(l.volume):''}</span></td>
+      <td><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></td>
+      <td style="white-space:nowrap">
+        <button class="icon-btn" data-act="view" title="View details">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        ${del?`<button class="icon-btn danger" data-act="del" title="Delete">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>`:''}
+      </td></tr>`}).join('');
+}
+$('#tbody').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-act]'),tr=e.target.closest('tr[data-id]');
+  if(btn&&tr){e.stopPropagation();const id=tr.dataset.id;
+    if(btn.dataset.act==='view')openDrawer(id);
+    else if(btn.dataset.act==='del'){
+      if(!canDelete())return;
+      if(btn.dataset.armed){removeLead(id)}
+      else{btn.dataset.armed='1';btn.classList.add('armed');btn.textContent='Sure?';
+        setTimeout(()=>{if(document.contains(btn)){btn.dataset.armed='';btn.classList.remove('armed');
+          btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg>'}},2600)}}
+    return}
+  if(tr)openDrawer(tr.dataset.id);
+});
+function removeLead(id){
+  if(!canDelete())return;
+  leads=leads.filter(l=>l.id!==id);updateCounts();renderTable();renderStats();
+  if(!$('#drawerWrap').hidden&&drawerId===id)closeDrawer();toast('Entry deleted','danger');
+}
+
+let drawerId=null;
+function openDrawer(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;drawerId=id;
+  const d=new Date(l.ts);
+  $('#drawerBody').innerHTML=`
+    <h3>${esc(l.name)}</h3>
+    <div class="sub">${l.id} · ${d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}</div>
+    <div class="d-row"><span class="k">Facility</span><span class="v">${esc(l.facility)||'—'}</span></div>
+    <div class="d-row"><span class="k">Mobile</span><span class="v">${esc(l.mobile)}</span></div>
+    <div class="d-row"><span class="k">Email</span><span class="v">${esc(l.email)||'—'}</span></div>
+    <div class="d-row"><span class="k">Category</span><span class="v">${esc(l.category)}</span></div>
+    <div class="d-row"><span class="k">Product</span><span class="v"><b>${esc(l.product)}</b></span></div>
+    <div class="d-row"><span class="k">Volume</span><span class="v">${esc(l.volume)||'—'}</span></div>
+    <div class="d-row"><span class="k">Temperature</span><span class="v"><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></span></div>
+    <div class="d-row"><span class="k">Event</span><span class="v">${esc(l.event)}</span></div>
+    ${l.notes?`<div class="d-row"><span class="k">Objectives</span><span class="v" style="max-width:250px">${esc(l.notes)}</span></div>`:''}
+    <div class="btn-row">
+      ${l.mobile?`<button class="btn btn-light sm" data-copy="${esc(l.mobile)}">📋 Copy mobile</button>`:''}
+      ${l.email?`<button class="btn btn-light sm" data-copy="${esc(l.email)}">📋 Copy email</button>`:''}
+      ${canDelete()?`<button class="btn btn-ghost sm" data-del="${l.id}">Delete entry</button>`:''}
+    </div>`;
+  $('#drawerWrap').hidden=false;
+}
+function closeDrawer(){$('#drawerWrap').hidden=true;drawerId=null}
+$('#drawerClose').addEventListener('click',closeDrawer);
+$('#drawerBackdrop').addEventListener('click',closeDrawer);
+$('#drawerBody').addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>toast('Copied: '+c.dataset.copy));return}
+  const d=e.target.closest('[data-del]');if(d)removeLead(d.dataset.del);
+});
+
+/* export */
+function exportRows(){
+  return visibleLeads().map(l=>({
+    'Lead ID':l.id,
+    'Captured':new Date(l.ts).toLocaleString(),
+    'Name':l.name,'Facility':l.facility||'',
+    'Mobile':l.mobile,'Email':l.email,
+    'Category':l.category,'Product':l.product,'Est. Volume':l.volume||'',
+    'Priority':l.priority,'Objectives / Notes':l.notes||'',
+    'Event / Source':l.event
+  }));
+}
+function slug(s){return (s||'leads').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
+function exportName(ext){const d=new Date();return `vtcbooth_${slug(settings.event)}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.${ext}`}
+function exportCSV(){
+  const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
+  const head=Object.keys(rows[0]);
+  const csv='\uFEFF'+[head,...rows.map(r=>head.map(h=>r[h]))]
+    .map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=exportName('csv');a.click();URL.revokeObjectURL(a.href);
+  toast(`Exported ${rows.length} entries (CSV opens in Excel)`);
+}
+function exportXLSX(){
+  const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
+  if(!window.XLSX){toast('Excel library unavailable offline — exporting CSV instead','warn');return exportCSV()}
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:28},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:9},{wch:38},{wch:26}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');
+  XLSX.writeFile(wb,exportName('xlsx'));
+  toast(`Exported ${rows.length} entries to Excel 📊`);
+}
+$('#exportXlsxBtn').addEventListener('click',exportXLSX);
+$('#exportCsvBtn').addEventListener('click',exportCSV);
+$('#clearAllBtn').addEventListener('click',e=>{
+  if(!canDelete())return;
+  const b=e.currentTarget;
+  if(b.dataset.armed){leads=[];updateCounts();renderTable();renderStats();
+    b.dataset.armed='';b.classList.remove('armed');b.textContent='Clear all';toast('All entries cleared','danger')}
+  else{b.dataset.armed='1';b.classList.add('armed');b.textContent='⚠ Delete '+leads.length+' entries?';
+    setTimeout(()=>{b.dataset.armed='';b.classList.remove('armed');b.textContent='Clear all'},3000)}
+});
+
+/* demo data */
+$('#demoBtn').addEventListener('click',()=>{
+  const samples=[
+    ['Dr. Sofia Aguilar','St. Camillus Medical Center','+63 917 555 0142','saguilar@stcamillus.org','Imaging Solution','Portable Ultrasound System','Medium (11–50 units)','Hot','Expanding imaging dept next quarter.'],
+    ['Nurse Jonah Pascual','Bagong Silang District Hospital','+63 928 555 0177','','Medical Disposables & Consumables','Nitrile Examination Gloves','Bulk (50+ units)','Warm','Monthly replenishment contract.'],
+    ['Ms. Karen Uy','Holy Cross Diagnostic Clinic','+63 915 555 0126','k.uy@holycrossdx.ph','Laboratory Solution','Rapid Test Kits','Distributor / reseller inquiry','Hot','Wants reseller pricing for Mindanao.'],
+    ['Dr. Miguel Tan','San Roque Family Clinic','+63 917 555 0199','migtan@gmail.com','Diagnostic Solution','12-Lead ECG Machine','Small (1–10 units)','Warm','Comparing two brands; needs demo.'],
+    ['Mr. Luis Fernandez','MedCore Procurement Group','+63 906 555 0163','luis.f@medcore.com','Sterilization & Infection Control','Tabletop Autoclave','Medium (11–50 units)','Cold','Central supply for 5 clinics; long timeline.'],
+    ['Nurse Amanda Reyes','Villa Serena Care Home','+63 939 555 0114','','Patient Care Solution','Infusion & Syringe Pumps','Sample request','Warm','Requested samples for new ward.']
+  ];
+  samples.forEach((s,i)=>{const d=new Date();d.setDate(d.getDate()-Math.floor(i/2));d.setHours(9+i*2,(i*17)%60,0,0);
+    leads.push({id:uid(),ts:d.toISOString(),name:s[0],facility:s[1],mobile:s[2],email:s[3],
+      category:s[4],product:s[5],volume:s[6],priority:s[7],notes:s[8],event:settings.event})});
+  updateCounts();renderTable();renderStats();toast('Sample data loaded for this browser session only.');
+});
+$('#goCaptureBtn').addEventListener('click',()=>switchView('capture'));
+
+/* QR studio */
+function qrURL(){
+  let base=($('#qrBase').value.trim()||location.href.split('?')[0].split('#')[0]);
+  const p=new URLSearchParams();
+  const ev=$('#qrEvent').value.trim();
+  if(ev)p.set('evt',ev);
+  const qs=p.toString();
+  return qs?base+(base.includes('?')?'&':'?')+qs:base;
+}
+function drawQR(canvas,text,px){
+  if(!window.qrcode){$('#qrCanvasWrap').innerHTML='<p style="color:var(--coral);font-size:13px">QR library failed to load — check connection.</p>';return false}
+  const qr=qrcode(0,'M');qr.addData(text);qr.make();
+  const n=qr.getModuleCount(),cell=Math.max(2,Math.floor(px/(n+8))),size=cell*(n+8),off=cell*4;
+  canvas.width=size;canvas.height=size;canvas.style.width=Math.min(264,size)+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#0A322C';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(off+c*cell,off+r*cell,cell,cell);
+  return true;
+}
+function renderQR(){
+  const url=qrURL();$('#urlPreview').textContent=url;
+  drawQR($('#qrCanvas'),url,264);
+}
+['qrBase','qrEvent'].forEach(id=>$('#'+id).addEventListener('input',renderQR));
+$('#qrEvent').value=settings.event;
+if(location.protocol==='file:')$('#fileWarn').style.display='block';
+$('#dlQrBtn').addEventListener('click',()=>{
+  const c=document.createElement('canvas');
+  if(!drawQR(c,qrURL(),1024))return;
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');
+  a.download='vtcbooth-qr-'+slug($('#qrEvent').value||'booth')+'.png';a.click();
+  toast('QR downloaded — print at A4 or larger');
+});
+$('#printQrBtn').addEventListener('click',()=>{
+  const c=document.createElement('canvas');if(!drawQR(c,qrURL(),860))return;
+  const w=window.open('','_blank');if(!w)return toast('Pop-up blocked — allow pop-ups to print','warn');
+  w.document.write(`<!DOCTYPE html><html><head><title>VTC Booth Sign</title><style>
+    body{font-family:Arial,sans-serif;text-align:center;padding:44px 24px;color:#0A322C}
+    h1{font-size:38px;margin:14px 0 6px;letter-spacing:-1px}
+    .ev{font-size:20px;color:#0E7C66;font-weight:bold;margin-top:8px}
+    p{font-size:17px;color:#555;margin-top:12px}
+    img{width:330px;border-radius:10px;margin-top:8px}
+    .band{background:#0E7C66;color:#fff;display:inline-block;padding:10px 30px;border-radius:99px;font-size:19px;font-weight:bold;margin-top:20px}
+    .tag{font-style:italic;color:#445;margin-top:10px;font-size:15px}
+    .credit{margin-top:18px;font-size:12px;color:#889}
+    @media print{body{padding:28px}}</style></head><body>
+    <svg width="0" height="0"><defs>${LOGO_SYMBOL}</defs></svg>
+    <svg viewBox="0 0 340 212" width="250"><use href="#vtcLogo"></use></svg>
+    <div class="tag">"where healthcare is a commitment"</div>
+    <div class="ev">${esc($('#qrEvent').value||settings.event)}</div>
+    <h1>SCAN TO REGISTER YOUR VISIT</h1>
+    <img src="${c.toDataURL()}" alt="QR code">
+    <p>30 seconds — get our latest catalog, show pricing, and a prompt follow-up.</p>
+    <div class="band">🩺 Booth Visitor Registration</div>
+    <div class="credit">App Developed By VTC MIS Team</div>
+    <script>window.onload=function(){window.print()}<\/script></body></html>`);
+  w.document.close();
+});
+/* Test link opens a clean guest preview (fresh session), so any role can see
+   exactly what a visitor sees — even admins who no longer have form access. */
+$('#testLinkBtn').addEventListener('click',()=>{
+  const w=window.open('about:blank','_blank');
+  if(!w)return toast('Pop-up blocked — allow pop-ups to test','warn');
+  try{w.sessionStorage.clear()}catch(e){}
+  w.location.href=qrURL();
+});
+
+/* QR deep-link param (?evt=) */
+(function(){
+  const p=new URLSearchParams(location.search);
+  if(p.get('evt')){settings.event=p.get('evt');
+    localStorage.setItem(LS_EVT,settings.event);$('#qrEvent').value=p.get('evt');
+    $('#scanBanner').hidden=false;
+    $('#scanBannerTxt').textContent='Welcome! This form is ready for you — '+p.get('evt')+'.';}
+})();
+
+sessionStorage.removeItem('vtc_auth');
+updateCounts();
+applyAuth();
+</script>
+</body>
+</html>
