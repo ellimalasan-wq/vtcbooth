@@ -217,6 +217,23 @@ tbody tr:last-child td{border-bottom:0}
 .tips h4{font-family:var(--font-d);font-size:15px;font-weight:700;color:#6E4A05;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .tips li{font-size:13px;color:#7A5510;margin:5px 0 0 18px}
 .warn-note{font-size:12px;color:var(--coral);margin-top:8px;font-weight:500;display:none}
+.settings-list{display:grid;gap:10px;margin-top:18px}
+.settings-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.settings-row input,.settings-row select{min-width:0;width:100%;height:39px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:13px var(--font-b);background:#FBFDFC;color:var(--ink)}
+.settings-row input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--teal)}
+.settings-row .status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);white-space:nowrap}
+.model-price-edit{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.model-price-edit input{flex:1}
+.settings-row.user-row{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+.settings-row.category-row{grid-template-columns:minmax(160px,2fr) minmax(90px,.7fr) auto auto}
+.settings-row.product-row{grid-template-columns:minmax(120px,1fr) minmax(130px,1.3fr) minmax(85px,.6fr) auto auto}
+.settings-row.model-row{grid-template-columns:minmax(120px,1.2fr) minmax(90px,.8fr) minmax(120px,1.2fr) minmax(105px,.8fr) minmax(75px,.5fr) auto auto}
+.model-group+.model-group{margin-top:16px}
+.settings-row.audit-row{grid-template-columns:minmax(125px,1fr) minmax(100px,.7fr) minmax(150px,1fr) minmax(180px,2fr)}
+.settings-row .details{font:12px var(--font-m);overflow-wrap:anywhere;color:var(--mut)}
+.settings-empty{padding:16px 0;color:var(--mut);font-size:13px}
+.settings-help{font-size:12px;color:var(--mut);margin:16px 0 0}
+.settings-help+.settings-list{margin-top:8px}
 
 .drawer-wrap{position:fixed;inset:0;z-index:60}
 .backdrop{position:absolute;inset:0;background:rgba(10,50,44,.45);backdrop-filter:blur(2px);animation:fadeIn .25s both}
@@ -253,6 +270,8 @@ tbody tr:last-child td{border-bottom:0}
 @media (max-width:640px){
   main{padding:24px 16px 70px}
   .grid{grid-template-columns:1fr}
+  .settings-row,.settings-row.user-row,.settings-row.category-row,.settings-row.product-row,.settings-row.model-row{grid-template-columns:1fr 1fr}
+  .settings-row.audit-row{grid-template-columns:1fr}
   .stats-row{grid-template-columns:1fr}
   .panel{padding:19px 17px}
   .submit-row{flex-direction:column;align-items:stretch}
@@ -287,6 +306,10 @@ tbody tr:last-child td{border-bottom:0}
       <button class="nav-btn" data-view="qr" id="navQr">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"/></svg>
         QR Studio
+      </button>
+      <button class="nav-btn" data-view="settings" id="navSettings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 00-1.75.77l-.04.07h-3.2l-.04-.07a1.7 1.7 0 00-1.75-.77l-.08.02-1.6-2.77.06-.06A1.7 1.7 0 008 15l-.07-.04v-3.2L8 11.72a1.7 1.7 0 00-.34-1.88l-.06-.06 1.6-2.77.08.02a1.7 1.7 0 001.75-.77l.04-.07h3.2l.04.07a1.7 1.7 0 001.75.77l.08-.02 1.6 2.77-.06.06a1.7 1.7 0 00-.34 1.88l.07.04v3.2z"/></svg>
+        Admin Settings
       </button>
     </nav>
     <div class="ecg" aria-hidden="true">
@@ -505,6 +528,83 @@ tbody tr:last-child td{border-bottom:0}
         </div>
       </div>
     </section>
+
+    <!-- ADMIN SETTINGS -->
+    <section class="view" id="view-settings" hidden>
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Admin Settings · Internal</div>
+          <h2>Manage booth operations</h2>
+        </div>
+        <span class="chip">Changes are recorded in the audit log</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="step">01</span><h3>Booth link</h3></div>
+        <form id="boothUrlForm" class="grid">
+          <div class="field full"><label for="boothUrlInput">Deployed visitor URL</label>
+            <input id="boothUrlInput" type="url" required placeholder="https://your-team.pages.dev/">
+            <span class="hint">This shared URL is used by QR Studio when generating the visitor link.</span>
+          </div>
+          <div class="field full"><button class="btn btn-primary sm" type="submit">Save booth link</button></div>
+        </form>
+      </div>
+
+      <div class="panel" id="userManagementPanel" style="margin-top:20px" hidden>
+        <div class="panel-head"><span class="step">02</span><h3>Staff accounts</h3></div>
+        <form id="createUserForm" class="grid">
+          <div class="field"><label for="newUsername">Username</label><input id="newUsername" autocomplete="off" minlength="3" maxlength="32" required></div>
+          <div class="field"><label for="newPassword">Temporary password</label><input id="newPassword" type="password" minlength="14" maxlength="128" autocomplete="new-password" required></div>
+          <div class="field"><label for="newUserRole">Account type</label><select id="newUserRole" required><option value="admin">Admin</option><option value="staff">Staff</option></select></div>
+          <div class="field full"><button class="btn btn-primary sm" type="submit">Create account</button></div>
+        </form>
+        <div class="settings-list" id="userRows" aria-live="polite"></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><span class="step">03</span><h3>Product categories</h3></div>
+        <form id="createCategoryForm" class="grid">
+          <div class="field"><label for="newCategoryName">Category name</label><input id="newCategoryName" maxlength="120" required></div>
+          <div class="field"><label for="newCategoryOrder">Sort order</label><input id="newCategoryOrder" type="number" min="0" max="1000000" value="0" required></div>
+          <div class="field full"><button class="btn btn-primary sm" type="submit">Add category</button></div>
+        </form>
+        <p class="settings-help">Edit the category name or sort order below, then select Save changes.</p>
+        <div class="settings-list" id="categoryRows" aria-live="polite"></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><span class="step">04</span><h3>Products</h3></div>
+        <form id="createProductForm" class="grid">
+          <div class="field"><label for="newProductCategory">Category</label><select id="newProductCategory" required></select></div>
+          <div class="field"><label for="newProductName">Product name</label><input id="newProductName" maxlength="180" required></div>
+          <div class="field"><label for="newProductOrder">Sort order</label><input id="newProductOrder" type="number" min="0" max="1000000" value="0" required></div>
+          <div class="field full"><button class="btn btn-primary sm" type="submit">Add product</button></div>
+        </form>
+        <p class="settings-help">Edit the product category, name or sort order below, then select Save changes.</p>
+        <div class="settings-list" id="productRows" aria-live="polite"></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><span class="step">05</span><h3>Product models &amp; prices</h3></div>
+        <form id="createModelForm" class="grid">
+          <div class="field"><label for="newModelProduct">Product</label><select id="newModelProduct" required></select></div>
+          <div class="field"><label for="newModelName">Model name</label><input id="newModelName" maxlength="180" required></div>
+          <div class="field"><label for="newModelCode">Model code</label><input id="newModelCode" maxlength="80"></div>
+          <div class="field"><label for="newModelPrice">Price (PHP)</label><input id="newModelPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+          <div class="field"><label for="newModelOrder">Sort order</label><input id="newModelOrder" type="number" min="0" max="1000000" value="0" required></div>
+          <div class="field"><label for="newModelDescription">Description</label><input id="newModelDescription" maxlength="1000"></div>
+          <div class="field" id="newModelActiveField" hidden><label for="newModelActive">Active status</label><label class="status"><input id="newModelActive" type="checkbox" checked> Active</label></div>
+          <div class="field full"><button class="btn btn-primary sm" type="submit">Add model</button></div>
+        </form>
+        <p class="settings-help">Models are listed under their products. Edit the details below, then select Save changes.</p>
+        <div class="settings-list" id="modelRows" aria-live="polite"></div>
+      </div>
+
+      <div class="panel" id="auditLogsPanel" style="margin-top:20px" hidden>
+        <div class="panel-head"><span class="step">06</span><h3>Audit log</h3></div>
+        <div class="settings-list" id="auditRows" aria-live="polite"></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -536,23 +636,13 @@ tbody tr:last-child td{border-bottom:0}
 
 <script>
 /* ═══════════ CONFIG ═══════════ */
-/* guest  = visitor form only
-   admin  = Lead Bank + QR Studio (no visitor form, no delete)
-   super  = everything, incl. delete */
+/* Lead deletion remains Super Admin only. */
 const ROLE_ACCESS = {
   guest:      [],
-  admin:      ['leads','qr'],
-  superadmin: ['leads','qr'],
+  admin:      ['leads','qr','settings'],
+  superadmin: ['leads','qr','settings'],
+  staff:      ['leads'],
 };
-const CATALOG = [
-  {cat:'Imaging Solution', items:['Portable Ultrasound System','Digital X-Ray Unit','Doppler Ultrasound','Imaging Workstation (PACS)']},
-  {cat:'Diagnostic Solution', items:['12-Lead ECG Machine','Pulse Oximeter','Fetal Doppler','Blood Pressure Monitor','Capnograph']},
-  {cat:'Patient Care Solution', items:['Multi-Parameter Patient Monitor','ICU / Hospital Bed','Infusion & Syringe Pumps','Surgical Suction Machine','Wheelchair']},
-  {cat:'Surgical & OR Solution', items:['Electrosurgical Unit','LED Operating Lamp','Anesthesia Machine','Surgical Instrument Sets']},
-  {cat:'Laboratory Solution', items:['Rapid Test Kits','Hematology Analyzer','Glucose Test Strips','Specimen Collection Supplies']},
-  {cat:'Sterilization & Infection Control', items:['Tabletop Autoclave','Sterilization Pouches & Rolls','UV Sterilizer Cabinet','Disinfectant Solutions']},
-  {cat:'Medical Disposables & Consumables', items:['Syringes & Needles','IV Cannulas & Giving Sets','Nitrile Examination Gloves','Wound Care Dressings','Surgical Face Masks']},
-];
 
 /* Variance Trading Corporation logo (inline SVG symbol, reused everywhere) */
 const LOGO_SYMBOL = `
@@ -587,7 +677,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'V-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,4).toUpperCase();
 
-let leads=[], settings={event:localStorage.getItem(LS_EVT)||'VTC Booth'};
+let leads=[], settings={event:localStorage.getItem(LS_EVT)||'VTC Booth',boothUrl:''};
+let catalog=[], adminUsers=[], adminCategories=[], adminProducts=[], adminModels=[], auditLogs=[];
 let filters={q:'',cat:'',pri:''};
 let currentView='leads';
 
@@ -603,7 +694,16 @@ let authUser=null;
 const currentAuth=()=>authUser;
 const currentRole=()=>authUser?.role||'guest';
 const canDelete=()=>currentRole()==='superadmin';
-const roleLabel=role=>role==='superadmin'?'SUPER ADMIN':'ADMIN';
+const canManageCatalogStatus=()=>currentRole()==='superadmin';
+const roleLabel=role=>role==='superadmin'?'SUPER ADMIN':role==='staff'?'STAFF':'ADMIN';
+const formatPHP=cents=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100);
+function priceInputToCents(value){
+  const text=String(value).trim();
+  if(!/^\d+(?:\.\d{1,2})?$/.test(text))return null;
+  const [whole,fraction='']=text.split('.');
+  const cents=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  return Number.isSafeInteger(cents)?cents:null;
+}
 async function api(url,options={}){
   const response=await fetch(url,{credentials:'same-origin',cache:'no-store',...options,
     headers:{'Content-Type':'application/json',...(options.headers||{})}});
@@ -617,9 +717,142 @@ async function loadLeads(){
   leads=Array.isArray(data.leads)?data.leads:[];
   updateCounts();renderStats();renderTable();
 }
+async function loadBoothSettings(){
+  const data=await api('/api/admin/settings');
+  settings.boothUrl=data.settings?.booth_url||'';
+  if(!$('#qrBase').dataset.userEdited)
+    $('#qrBase').value=settings.boothUrl||location.origin+'/';
+  return data;
+}
+async function loadAdminSettingsView(){
+  const isSuperAdmin=currentRole()==='superadmin';
+  const requests=[
+    api('/api/admin/catalog/categories'),
+    api('/api/admin/catalog/products'),
+    api('/api/admin/catalog/models'),
+    api('/api/admin/settings')
+  ];
+  if(isSuperAdmin)requests.push(api('/api/admin/users'),api('/api/admin/audit'));
+  const [categoriesData,productsData,modelsData,settingsData,usersData,auditData]=await Promise.all(requests);
+  adminCategories=categoriesData.categories||[];
+  adminProducts=productsData.products||[];
+  adminModels=modelsData.models||[];
+  if(isSuperAdmin){
+    adminUsers=usersData.users||[];
+    auditLogs=auditData.logs||[];
+    renderSettingsUsers();
+    renderAuditLogs();
+  }
+  settings.boothUrl=settingsData.settings?.booth_url||'';
+  $('#boothUrlInput').value=settings.boothUrl||location.origin+'/';
+  if(!$('#qrBase').dataset.userEdited)$('#qrBase').value=settings.boothUrl||location.origin+'/';
+  renderSettingsCategories();
+  renderSettingsProducts();
+  renderSettingsModels();
+}
+function renderSettingsUsers(){
+  const rows=$('#userRows');
+  if(!adminUsers.length){rows.innerHTML='<div class="settings-empty">No staff accounts found.</div>';return}
+  rows.innerHTML=adminUsers.map(user=>{
+    const active=Number(user.is_active)===1;
+    const disabled=user.role==='superadmin'||user.id===authUser?.id;
+    return `<div class="settings-row user-row">
+      <strong>${esc(user.username)}</strong>
+      <span>${esc(roleLabel(user.role))}</span>
+      <span class="status">${active?'Active':'Inactive'}</span>
+      <button class="btn btn-light sm" type="button" data-user-toggle="${esc(user.id)}" ${disabled?'disabled':''}>${active?'Deactivate':'Activate'}</button>
+    </div>`;
+  }).join('');
+}
+function renderSettingsCategories(){
+  const rows=$('#categoryRows');
+  if(!adminCategories.length){rows.innerHTML='<div class="settings-empty">No categories found.</div>'}
+  else rows.innerHTML=adminCategories.map(category=>`
+    <div class="settings-row category-row">
+      <input data-category-name="${esc(category.id)}" aria-label="Category name" value="${esc(category.name)}" maxlength="120">
+      <input data-category-order="${esc(category.id)}" aria-label="Category sort order" type="number" min="0" max="1000000" value="${Number(category.sort_order)||0}">
+      ${canManageCatalogStatus()?`<label class="status"><input data-category-active="${esc(category.id)}" type="checkbox" aria-label="Set category active" ${Number(category.is_active)===1?'checked':''}> <span data-status-label>${Number(category.is_active)===1?'Active':'Inactive'}</span></label>`:`<span class="status">${Number(category.is_active)===1?'Active':'Inactive'}</span>`}
+      <button class="btn btn-light sm" type="button" data-save-category="${esc(category.id)}">Save changes</button>
+    </div>`).join('');
+  const activeCategories=adminCategories.filter(category=>Number(category.is_active)===1);
+  const options=activeCategories.map(category=>`<option value="${esc(category.id)}">${esc(category.name)}</option>`).join('');
+  const categorySelect=$('#newProductCategory');
+  categorySelect.innerHTML=options
+    ?`<option value="">Choose an active category…</option>${options}`
+    :`<option value="">${adminCategories.length?'No active categories available':'Add a category first'}</option>`;
+  categorySelect.disabled=!activeCategories.length;
+  $('#createProductForm button[type="submit"]').disabled=!activeCategories.length;
+}
+function renderSettingsProducts(){
+  const rows=$('#productRows');
+  if(!adminProducts.length){rows.innerHTML='<div class="settings-empty">No products found.</div>';return}
+  rows.innerHTML=adminProducts.map(product=>{
+    const options=adminCategories.map(category=>`<option value="${esc(category.id)}" ${category.id===product.category_id?'selected':''} ${Number(category.is_active)!==1&&category.id!==product.category_id?'disabled':''}>${esc(category.name)}${Number(category.is_active)===1?'':' (inactive)'}</option>`).join('');
+    return `<div class="settings-row product-row">
+      <select data-product-category="${esc(product.id)}" aria-label="Product category">${options}</select>
+      <input data-product-name="${esc(product.id)}" aria-label="Product name" value="${esc(product.name)}" maxlength="180">
+      <input data-product-order="${esc(product.id)}" aria-label="Product sort order" type="number" min="0" max="1000000" value="${Number(product.sort_order)||0}">
+      ${canManageCatalogStatus()?`<label class="status"><input data-product-active="${esc(product.id)}" type="checkbox" aria-label="Set product active" ${Number(product.is_active)===1?'checked':''}> <span data-status-label>${Number(product.is_active)===1?'Active':'Inactive'}</span></label>`:`<span class="status">${Number(product.is_active)===1?'Active':'Inactive'}</span>`}
+      <button class="btn btn-light sm" type="button" data-save-product="${esc(product.id)}">Save changes</button>
+    </div>`;
+  }).join('');
+}
+function renderSettingsModels(){
+  const rows=$('#modelRows');
+  const activeProducts=adminProducts.filter(product=>{
+    const category=adminCategories.find(item=>item.id===product.category_id);
+    return Number(product.is_active)===1&&Number(category?.is_active)===1;
+  });
+  const productSelect=$('#newModelProduct');
+  productSelect.innerHTML=activeProducts.length
+    ?`<option value="">Choose an active product…</option>${activeProducts.map(product=>`<option value="${esc(product.id)}">${esc(product.category_name)} · ${esc(product.name)}</option>`).join('')}`
+    :`<option value="">No active products available</option>`;
+  productSelect.disabled=!activeProducts.length;
+  $('#createModelForm button[type="submit"]').disabled=!activeProducts.length;
+  if(!adminProducts.length){rows.innerHTML='<div class="settings-empty">Add a product before creating models.</div>';return}
+  rows.innerHTML=adminProducts.map(product=>{
+    const category=adminCategories.find(item=>item.id===product.category_id);
+    const parentInactive=Number(product.is_active)!==1||Number(category?.is_active)!==1;
+    const models=adminModels.filter(model=>model.product_id===product.id);
+    return `<div class="model-group">
+      <p class="settings-help"><b>${esc(category?.name||'Category')} · ${esc(product.name)}</b>${parentInactive?' · Inactive product or category':''}</p>
+      ${models.length?models.map(model=>`
+        <div class="settings-row model-row">
+          <input data-model-name="${esc(model.id)}" aria-label="Model name" value="${esc(model.model_name)}" maxlength="180">
+          <input data-model-code="${esc(model.id)}" aria-label="Model code" value="${esc(model.model_code||'')}" maxlength="80" placeholder="Model code">
+          <input data-model-description="${esc(model.id)}" aria-label="Model description" value="${esc(model.description||'')}" maxlength="1000" placeholder="Description">
+          <label class="model-price-edit">₱ <input data-model-price="${esc(model.id)}" aria-label="Price in Philippine pesos" type="number" min="0" step="0.01" value="${(Number(model.price_cents)/100).toFixed(2)}"></label>
+          <input data-model-order="${esc(model.id)}" aria-label="Model sort order" type="number" min="0" max="1000000" value="${Number(model.sort_order)||0}">
+          ${canManageCatalogStatus()?`<label class="status"><input data-model-active="${esc(model.id)}" type="checkbox" aria-label="Set model active" ${Number(model.is_active)===1?'checked':''}> <span data-status-label>${Number(model.is_active)===1?'Active':'Inactive'}</span></label>`:`<span class="status">${Number(model.is_active)===1?'Active':'Inactive'}</span>`}
+          <button class="btn btn-light sm" type="button" data-save-model="${esc(model.id)}">Save changes</button>
+        </div>`).join(''):'<div class="settings-empty">No models added for this product.</div>'}
+    </div>`;
+  }).join('');
+}
+function updateCatalogStatusLabel(event){
+  const input=event.target.closest('[data-category-active],[data-product-active],[data-model-active]');
+  if(input)input.parentElement.querySelector('[data-status-label]').textContent=input.checked?'Active':'Inactive';
+}
+function renderAuditLogs(){
+  const rows=$('#auditRows');
+  if(!auditLogs.length){rows.innerHTML='<div class="settings-empty">No administrative activity recorded.</div>';return}
+  rows.innerHTML=auditLogs.map(log=>{
+    const details=log.details_json||'';
+    return `<div class="settings-row audit-row">
+      <span>${esc(new Date(log.created_at).toLocaleString())}</span>
+      <strong>${esc(log.username||'System')}</strong>
+      <span>${esc(log.action)} · ${esc(log.entity_type||'')}</span>
+      <span class="details">${esc(details)}</span>
+    </div>`;
+  }).join('');
+}
 function applyAuth(){
   const role=currentRole();
+  const isSuperAdmin=role==='superadmin';
   document.body.className='role-'+role;
+  $('#userManagementPanel').hidden=!isSuperAdmin;
+  $('#auditLogsPanel').hidden=!isSuperAdmin;
+  $('#newModelActiveField').hidden=!isSuperAdmin;
   $$('.nav-btn').forEach(button=>{
     button.style.display=(ROLE_ACCESS[role]||[]).includes(button.dataset.view)?'':'none';
   });
@@ -645,7 +878,7 @@ async function checkSession(){
   try{
     const data=await api('/api/auth');
     authUser=data.user;
-    if(!authUser||!['admin','superadmin'].includes(authUser.role))throw new Error('Staff access is not permitted.');
+    if(!authUser||!['admin','superadmin','staff'].includes(authUser.role))throw new Error('Staff access is not permitted.');
     applyAuth();
     await loadLeads();
   }catch(error){
@@ -663,25 +896,198 @@ function switchView(v){
   const t=$('#view-'+v); if(t)t.hidden=false;
   $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   if(v==='leads'){renderStats();renderTable()}
-  if(v==='qr'){renderQR()}
+  if(v==='qr'){renderQR();loadBoothSettings().then(renderQR).catch(error=>toast(error.message,'warn'))}
+  if(v==='settings')loadAdminSettingsView().catch(error=>toast(error.message||'Unable to load Admin Settings.','warn',5500));
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $$('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+$('#boothUrlForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    const data=await api('/api/admin/settings',{method:'PATCH',body:JSON.stringify({booth_url:$('#boothUrlInput').value.trim()})});
+    settings.boothUrl=data.settings.booth_url;
+    $('#boothUrlInput').value=settings.boothUrl;
+    $('#qrBase').value=settings.boothUrl;
+    delete $('#qrBase').dataset.userEdited;
+    renderQR();
+    toast('Booth link saved.');
+    await loadAdminSettingsView();
+  }catch(error){toast(error.message||'Unable to save booth link.','warn',5500)}
+});
+
+$('#createUserForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const role=$('#newUserRole').value;
+  try{
+    await api('/api/admin/users',{method:'POST',body:JSON.stringify({
+      username:$('#newUsername').value.trim(),password:$('#newPassword').value,role
+    })});
+    e.currentTarget.reset();
+    toast(`${roleLabel(role)} account created.`);
+    await loadAdminSettingsView();
+  }catch(error){toast(error.message||'Unable to create account.','warn',5500)}
+});
+$('#userRows').addEventListener('click',async e=>{
+  const button=e.target.closest('[data-user-toggle]');
+  if(!button)return;
+  const user=adminUsers.find(item=>item.id===button.dataset.userToggle);
+  if(!user)return;
+  try{
+    await api('/api/admin/users',{method:'PATCH',body:JSON.stringify({
+      id:user.id,is_active:Number(user.is_active)!==1
+    })});
+    const accountType=roleLabel(user.role);
+    toast(`${accountType} account ${Number(user.is_active)===1?'deactivated':'activated'}.`);
+    await loadAdminSettingsView();
+  }catch(error){toast(error.message||'Unable to update account status.','warn',5500)}
+});
+
+$('#createCategoryForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    await api('/api/admin/catalog/categories',{method:'POST',body:JSON.stringify({
+      name:$('#newCategoryName').value.trim(),sort_order:Number($('#newCategoryOrder').value)
+    })});
+    e.currentTarget.reset();
+    toast('Category added.');
+    await loadAdminSettingsView();
+    await loadCatalog();
+  }catch(error){toast(error.message||'Unable to add category.','warn',5500)}
+});
+$('#categoryRows').addEventListener('click',async e=>{
+  const button=e.target.closest('[data-save-category]');
+  if(!button)return;
+  const row=button.closest('.category-row');
+  const sortOrder=Number(row.querySelector('[data-category-order]').value);
+  if(!Number.isInteger(sortOrder)||sortOrder<0)return toast('Sort order must be a non-negative integer.','warn');
+  try{
+    const changes={
+      id:button.dataset.saveCategory,
+      name:row.querySelector('[data-category-name]').value.trim(),
+      sort_order:sortOrder
+    };
+    if(canManageCatalogStatus())changes.is_active=row.querySelector('[data-category-active]').checked;
+    await api('/api/admin/catalog/categories',{method:'PATCH',body:JSON.stringify(changes)});
+    toast('Category updated.');
+    await loadAdminSettingsView();
+    await loadCatalog();
+  }catch(error){toast(error.message||'Unable to update category.','warn',5500)}
+});
+$('#categoryRows').addEventListener('change',updateCatalogStatusLabel);
+
+$('#createProductForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    await api('/api/admin/catalog/products',{method:'POST',body:JSON.stringify({
+      category_id:$('#newProductCategory').value,
+      name:$('#newProductName').value.trim(),
+      sort_order:Number($('#newProductOrder').value)
+    })});
+    e.currentTarget.reset();
+    toast('Product added.');
+    await loadAdminSettingsView();
+    await loadCatalog();
+  }catch(error){toast(error.message||'Unable to add product.','warn',5500)}
+});
+$('#productRows').addEventListener('click',async e=>{
+  const button=e.target.closest('[data-save-product]');
+  if(!button)return;
+  const row=button.closest('.product-row');
+  const sortOrder=Number(row.querySelector('[data-product-order]').value);
+  if(!Number.isInteger(sortOrder)||sortOrder<0)return toast('Sort order must be a non-negative integer.','warn');
+  try{
+    const changes={
+      id:button.dataset.saveProduct,
+      category_id:row.querySelector('[data-product-category]').value,
+      name:row.querySelector('[data-product-name]').value.trim(),
+      sort_order:sortOrder
+    };
+    if(canManageCatalogStatus())changes.is_active=row.querySelector('[data-product-active]').checked;
+    await api('/api/admin/catalog/products',{method:'PATCH',body:JSON.stringify(changes)});
+    toast('Product updated.');
+    await loadAdminSettingsView();
+    await loadCatalog();
+  }catch(error){toast(error.message||'Unable to update product.','warn',5500)}
+});
+$('#productRows').addEventListener('change',updateCatalogStatusLabel);
+
+$('#createModelForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const priceCents=priceInputToCents($('#newModelPrice').value);
+  const sortOrder=Number($('#newModelOrder').value);
+  if(priceCents===null)return toast('Enter a valid price with no more than two decimal places.','warn');
+  if(!Number.isInteger(sortOrder)||sortOrder<0)return toast('Sort order must be a non-negative integer.','warn');
+  const body={
+    product_id:$('#newModelProduct').value,
+    model_name:$('#newModelName').value.trim(),
+    model_code:$('#newModelCode').value.trim(),
+    description:$('#newModelDescription').value.trim(),
+    price_cents:priceCents,
+    sort_order:sortOrder
+  };
+  if(canManageCatalogStatus())body.is_active=$('#newModelActive').checked;
+  try{
+    await api('/api/admin/catalog/models',{method:'POST',body:JSON.stringify(body)});
+    e.currentTarget.reset();
+    $('#newModelActive').checked=true;
+    toast('Product model added.');
+    await loadAdminSettingsView();
+  }catch(error){toast(error.message||'Unable to add product model.','warn',5500)}
+});
+$('#modelRows').addEventListener('click',async e=>{
+  const button=e.target.closest('[data-save-model]');
+  if(!button)return;
+  const row=button.closest('.model-row');
+  const priceCents=priceInputToCents(row.querySelector('[data-model-price]').value);
+  const sortOrder=Number(row.querySelector('[data-model-order]').value);
+  if(priceCents===null)return toast('Enter a valid price with no more than two decimal places.','warn');
+  if(!Number.isInteger(sortOrder)||sortOrder<0)return toast('Sort order must be a non-negative integer.','warn');
+  const changes={
+    id:button.dataset.saveModel,
+    model_name:row.querySelector('[data-model-name]').value.trim(),
+    model_code:row.querySelector('[data-model-code]').value.trim(),
+    description:row.querySelector('[data-model-description]').value.trim(),
+    price_cents:priceCents,
+    sort_order:sortOrder
+  };
+  if(canManageCatalogStatus())changes.is_active=row.querySelector('[data-model-active]').checked;
+  try{
+    await api('/api/admin/catalog/models',{method:'PATCH',body:JSON.stringify(changes)});
+    toast('Product model updated.');
+    await loadAdminSettingsView();
+  }catch(error){toast(error.message||'Unable to update product model.','warn',5500)}
+});
+$('#modelRows').addEventListener('change',updateCatalogStatusLabel);
 
 setInterval(()=>{const d=new Date();
   $('#clock').textContent=d.toLocaleTimeString([],{hour12:false})+' · '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 },1000);
 
-/* build selects */
-CATALOG.forEach(c=>$('#fCategory').add(new Option(c.cat,c.cat)));
-CATALOG.forEach(c=>$('#fCat').add(new Option(c.cat,c.cat)));
+/* Load category filters and visitor choices from the active D1 catalog. */
+async function loadCatalog(){
+  $('#fCategory').disabled=true;
+  $('#fProduct').disabled=true;
+  try{
+    const data=await api('/api/catalog');
+    catalog=Array.isArray(data.categories)?data.categories:[];
+    $('#fCategory').innerHTML='<option value="">Select a solution…</option>';
+    $('#fCat').innerHTML='<option value="">All categories</option>';
+    catalog.forEach(category=>{
+      $('#fCategory').add(new Option(category.name,category.name));
+      $('#fCat').add(new Option(category.name,category.name));
+    });
+    $('#fCategory').disabled=false;
+  }catch(error){toast(error.message||'Unable to load the product catalog.','warn',5500)}
+}
 
 $('#fCategory').addEventListener('change',e=>{
-  const cat=CATALOG.find(c=>c.cat===e.target.value), p=$('#fProduct');
+  const cat=catalog.find(c=>c.name===e.target.value), p=$('#fProduct');
   p.innerHTML='';
   if(!cat){p.disabled=true;p.add(new Option('Choose a category first…',''));return}
+  if(!cat.products.length){p.disabled=true;p.add(new Option('No active products available',''));return}
   p.disabled=false;p.add(new Option('Select product…',''));
-  cat.items.forEach(i=>p.add(new Option(i,i)));
+  cat.products.forEach(product=>p.add(new Option(product.name,product.name)));
   e.target.classList.remove('err');p.focus();
 });
 
@@ -745,7 +1151,7 @@ function visibleLeads(){
   return leads.filter(l=>{
     if(filters.cat&&l.category!==filters.cat)return false;
     if(filters.pri&&l.priority!==filters.pri)return false;
-    if(filters.q){const hay=[l.name,l.facility,l.product,l.category,l.email,l.mobile].join(' ').toLowerCase();
+    if(filters.q){const hay=[l.name,l.facility,l.product,l.model_name_snapshot,l.category,l.email,l.mobile].join(' ').toLowerCase();
       if(!hay.includes(filters.q))return false}
     return true;
   }).sort((a,b)=>b.ts.localeCompare(a.ts));
@@ -764,7 +1170,8 @@ function renderTable(){
       <td class="td-name"><b>${esc(l.name)}</b>
           <div class="fac">${esc(l.facility)||'—'}</div></td>
       <td class="td-contact"><b>${esc(l.mobile)}</b>${esc(l.email)||'<span style="color:#C0CFC9">no email</span>'}</td>
-      <td class="td-prod"><b>${esc(l.product)}</b><span class="cat">${esc(l.category)}${l.volume?' · '+esc(l.volume):''}</span></td>
+      <td class="td-prod"><b>${esc(l.product)}</b><span class="cat">${esc(l.category)}${l.volume?' · '+esc(l.volume):''}</span>
+        <span class="cat">${l.model_name_snapshot?`Model: ${esc(l.model_name_snapshot)} · ${l.model_price_cents_snapshot==null?'—':formatPHP(l.model_price_cents_snapshot)}`:'No model selected'}</span></td>
       <td><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></td>
       <td style="white-space:nowrap">
         <button class="icon-btn" data-act="view" title="View details">
@@ -808,6 +1215,8 @@ function openDrawer(id){
     <div class="d-row"><span class="k">Email</span><span class="v">${esc(l.email)||'—'}</span></div>
     <div class="d-row"><span class="k">Category</span><span class="v">${esc(l.category)}</span></div>
     <div class="d-row"><span class="k">Product</span><span class="v"><b>${esc(l.product)}</b></span></div>
+    <div class="d-row"><span class="k">Product Model</span><span class="v">${esc(l.model_name_snapshot)||'—'}</span></div>
+    <div class="d-row"><span class="k">Price at Inquiry</span><span class="v">${l.model_price_cents_snapshot==null?'—':formatPHP(l.model_price_cents_snapshot)}</span></div>
     <div class="d-row"><span class="k">Volume</span><span class="v">${esc(l.volume)||'—'}</span></div>
     <div class="d-row"><span class="k">Temperature</span><span class="v"><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></span></div>
     <div class="d-row"><span class="k">Event</span><span class="v">${esc(l.event)}</span></div>
@@ -835,7 +1244,10 @@ function exportRows(){
     'Captured':new Date(l.ts).toLocaleString(),
     'Name':l.name,'Facility':l.facility||'',
     'Mobile':l.mobile,'Email':l.email,
-    'Category':l.category,'Product':l.product,'Est. Volume':l.volume||'',
+    'Category':l.category,'Product':l.product,
+    'Product Model':l.model_name_snapshot||'',
+    'Price at Inquiry (PHP)':l.model_price_cents_snapshot==null?'':l.model_price_cents_snapshot/100,
+    'Est. Volume':l.volume||'',
     'Priority':l.priority,'Objectives / Notes':l.notes||'',
     'Event / Source':l.event
   }));
@@ -855,7 +1267,7 @@ function exportXLSX(){
   const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
   if(!window.XLSX){toast('Excel library unavailable offline — exporting CSV instead','warn');return exportCSV()}
   const ws=XLSX.utils.json_to_sheet(rows);
-  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:28},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:9},{wch:38},{wch:26}];
+  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:28},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:18},{wch:22},{wch:9},{wch:38},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');
   XLSX.writeFile(wb,exportName('xlsx'));
   toast(`Exported ${rows.length} entries to Excel 📊`);
@@ -892,6 +1304,7 @@ function renderQR(){
 ['qrBase','qrEvent'].forEach(id=>$('#'+id).addEventListener('input',renderQR));
 $('#qrEvent').value=settings.event;
 $('#qrBase').value=location.origin+'/';
+$('#qrBase').addEventListener('input',()=>{$('#qrBase').dataset.userEdited='true';renderQR()});
 if(location.protocol==='file:')$('#fileWarn').style.display='block';
 $('#dlQrBtn').addEventListener('click',()=>{
   const c=document.createElement('canvas');
@@ -945,6 +1358,7 @@ $('#testLinkBtn').addEventListener('click',()=>{
 
 updateCounts();
 checkSession();
+loadCatalog();
 </script>
 </body>
 </html>

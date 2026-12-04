@@ -356,6 +356,10 @@ tbody tr:last-child td{border-bottom:0}
               <select id="fProduct" disabled><option value="">Choose a category first…</option></select>
               <span class="hint" id="prodHint">Products shown depend on the category you pick.</span>
             </div>
+            <div class="field"><label for="fModel">Product model (optional)</label>
+              <select id="fModel" disabled><option value="">Choose a product first…</option></select>
+              <span class="hint">You can continue without choosing a model.</span>
+            </div>
             <div class="field"><label for="fVolume">How much do you need?</label>
               <select id="fVolume">
                 <option value="">Not sure yet</option>
@@ -549,16 +553,6 @@ const ROLE_ACCESS = {
   admin:      ['leads','qr'],
   superadmin: ['capture','leads','qr'],
 };
-const CATALOG = [
-  {cat:'Imaging Solution', items:['Portable Ultrasound System','Digital X-Ray Unit','Doppler Ultrasound','Imaging Workstation (PACS)']},
-  {cat:'Diagnostic Solution', items:['12-Lead ECG Machine','Pulse Oximeter','Fetal Doppler','Blood Pressure Monitor','Capnograph']},
-  {cat:'Patient Care Solution', items:['Multi-Parameter Patient Monitor','ICU / Hospital Bed','Infusion & Syringe Pumps','Surgical Suction Machine','Wheelchair']},
-  {cat:'Surgical & OR Solution', items:['Electrosurgical Unit','LED Operating Lamp','Anesthesia Machine','Surgical Instrument Sets']},
-  {cat:'Laboratory Solution', items:['Rapid Test Kits','Hematology Analyzer','Glucose Test Strips','Specimen Collection Supplies']},
-  {cat:'Sterilization & Infection Control', items:['Tabletop Autoclave','Sterilization Pouches & Rolls','UV Sterilizer Cabinet','Disinfectant Solutions']},
-  {cat:'Medical Disposables & Consumables', items:['Syringes & Needles','IV Cannulas & Giving Sets','Nitrile Examination Gloves','Wound Care Dressings','Surgical Face Masks']},
-];
-
 /* Variance Trading Corporation logo (inline SVG symbol, reused everywhere) */
 const LOGO_SYMBOL = `
 <symbol id="vtcLogo" viewBox="0 0 340 212">
@@ -659,17 +653,74 @@ setInterval(()=>{const d=new Date();
   $('#clock').textContent=d.toLocaleTimeString([],{hour12:false})+' · '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 },1000);
 
-/* build selects */
-CATALOG.forEach(c=>$('#fCategory').add(new Option(c.cat,c.cat)));
-CATALOG.forEach(c=>$('#fCat').add(new Option(c.cat,c.cat)));
+/* Active product choices come from the D1-backed public catalog. */
+let catalog=[];
+async function loadCatalog(){
+  const categorySelect=$('#fCategory'),productFilter=$('#fCat');
+  categorySelect.disabled=true;
+  $('#fProduct').disabled=true;
+  $('#fModel').disabled=true;
+  categorySelect.innerHTML='<option value="">Loading categories…</option>';
+  $('#fProduct').innerHTML='<option value="">Choose a category first…</option>';
+  $('#fModel').innerHTML='<option value="">Choose a product first…</option>';
+  productFilter.innerHTML='<option value="">All categories</option>';
+  try{
+    const response=await fetch('/api/catalog',{credentials:'same-origin',cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok||!data?.ok||!Array.isArray(data.categories))
+      throw new Error(data?.error||'Unable to load the product catalog.');
+    catalog=data.categories;
+    categorySelect.innerHTML='<option value="">Select a solution…</option>';
+    catalog.forEach(category=>{
+      categorySelect.add(new Option(category.name,category.name));
+      productFilter.add(new Option(category.name,category.name));
+    });
+    categorySelect.disabled=false;
+  }catch(error){
+    categorySelect.disabled=true;
+    $('#fProduct').disabled=true;
+    $('#fModel').disabled=true;
+    $('#prodHint').textContent=error.message||'Unable to load the product catalog. Please refresh and try again.';
+    toast(error.message||'Unable to load the product catalog.','warn',5500);
+  }
+}
 
 $('#fCategory').addEventListener('change',e=>{
-  const cat=CATALOG.find(c=>c.cat===e.target.value), p=$('#fProduct');
+  const cat=catalog.find(c=>c.name===e.target.value), p=$('#fProduct');
+  const modelSelect=$('#fModel');
+  modelSelect.disabled=true;
+  modelSelect.innerHTML='<option value="">Choose a product first…</option>';
   p.innerHTML='';
   if(!cat){p.disabled=true;p.add(new Option('Choose a category first…',''));return}
+  if(!cat.products.length){p.disabled=true;p.add(new Option('No active products available',''));return}
   p.disabled=false;p.add(new Option('Select product…',''));
-  cat.items.forEach(i=>p.add(new Option(i,i)));
+  cat.products.forEach(product=>p.add(new Option(product.name,product.name)));
   e.target.classList.remove('err');p.focus();
+});
+
+function formatVisitorPHP(cents){
+  return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100);
+}
+$('#fProduct').addEventListener('change',e=>{
+  const category=catalog.find(item=>item.name===$('#fCategory').value);
+  const product=category?.products.find(item=>item.name===e.target.value);
+  const modelSelect=$('#fModel');
+  modelSelect.innerHTML='';
+  if(!product) {
+    modelSelect.disabled=true;
+    modelSelect.add(new Option('Choose a product first…',''));
+    return;
+  }
+  if(!Array.isArray(product.models)||!product.models.length) {
+    modelSelect.disabled=true;
+    modelSelect.add(new Option('No active models available (optional)',''));
+    return;
+  }
+  modelSelect.disabled=false;
+  modelSelect.add(new Option('No specific model (optional)',''));
+  product.models.forEach(model=>modelSelect.add(
+    new Option(`${model.name} — ${formatVisitorPHP(model.price_cents)}`,model.id)
+  ));
 });
 
 function mark(el,bad){el.classList.toggle('err',bad);return !bad}
@@ -692,6 +743,7 @@ $('#leadForm').addEventListener('submit',async e=>{
     name:g('fName'),facility:g('fFacility'),
     mobile:g('fMobile'),email:g('fEmail'),
     category:g('fCategory'),product:$('#fProduct').value,volume:$('#fVolume').value,
+    product_model_id:$('#fModel').value||null,
     notes:g('fNotes'),priority:pri,event:settings.event
   };
   const submitBtn=$('#leadForm button[type="submit"]');
@@ -733,6 +785,7 @@ $('#leadForm').addEventListener('submit',async e=>{
 $('#nextLeadBtn').addEventListener('click',()=>{
   $('#successPanel').hidden=true;const f=$('#leadForm');f.hidden=false;f.reset();
   const p=$('#fProduct');p.disabled=true;p.innerHTML='<option value="">Choose a category first…</option>';
+  const model=$('#fModel');model.disabled=true;model.innerHTML='<option value="">Choose a product first…</option>';
   $('#fName').focus();
 });
 
@@ -978,6 +1031,7 @@ $('#testLinkBtn').addEventListener('click',()=>{
 sessionStorage.removeItem('vtc_auth');
 updateCounts();
 applyAuth();
+loadCatalog();
 </script>
 </body>
 </html>

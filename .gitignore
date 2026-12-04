@@ -1,0 +1,25 @@
+# Wrangler and local runtime state
+.wrangler/
+.miniflare/
+node_modules/
+.cache/
+
+# Local-only schema, fixtures, and D1 data
+/.local-dev/
+local-d1/
+*.sqlite*
+*.db
+*.db-*
+
+# Local environment variables and secrets
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+secrets/
+
+# Local certificates and private keys
+*.pem
+*.key
+*.p12

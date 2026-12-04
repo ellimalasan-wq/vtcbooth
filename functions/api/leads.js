@@ -1,4 +1,6 @@
 
+import { getUser } from "../_lib/auth.js";
+
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -72,6 +74,15 @@ export async function onRequestPost({ request, env }) {
     priority: cleanText(body.priority, 10) || "Warm",
     event: cleanText(body.event, 180),
   };
+  let productModelId=null;
+  if (body.product_model_id !== undefined && body.product_model_id !== null) {
+    if (typeof body.product_model_id !== "string" ||
+        !body.product_model_id.trim() ||
+        body.product_model_id.trim().length > 64) {
+      return json({ ok: false, error: "Invalid product model" }, 400);
+    }
+    productModelId=body.product_model_id.trim();
+  }
 
   if (!lead.name || !lead.mobile ||
       !lead.category || !lead.product) {
@@ -98,13 +109,26 @@ export async function onRequestPost({ request, env }) {
   const ts = new Date().toISOString();
 
   try {
-    await env.DB.prepare(`
+    const user = await getUser(request, env);
+    if (user?.role === "staff") {
+      return json({ ok: false, error: "Staff accounts cannot submit visitor registrations." }, 403);
+    }
+
+    const result=await env.DB.prepare(`
       INSERT INTO leads (
         id, ts, name, facility, mobile, email,
         category, product, volume, notes,
-        priority, event, source
+        priority, event, source, model_name_snapshot, model_price_cents_snapshot
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, m.model_name, m.price_cents
+      FROM products p
+      JOIN product_categories c ON c.id=p.category_id
+      LEFT JOIN product_models m
+        ON m.id=? AND m.product_id=p.id AND m.is_active=1
+      WHERE c.name=? COLLATE NOCASE AND p.name=? COLLATE NOCASE
+        AND c.is_active=1 AND p.is_active=1
+        AND (? IS NULL OR m.id IS NOT NULL)
+      LIMIT 1
     `).bind(
       id,
       ts,
@@ -118,16 +142,25 @@ export async function onRequestPost({ request, env }) {
       lead.notes,
       lead.priority,
       lead.event,
-      "qr"
+      "qr",
+      productModelId,
+      lead.category,
+      lead.product,
+      productModelId
     ).run();
+    if(!result.meta?.changes)return json({
+      ok:false,
+      error:"The selected category, product or model is no longer available. Please refresh and try again."
+    },400);
 
     return json({
       ok: true,
       message: "Registration received",
-      lead: { id, ts, ...lead }
+      lead: { id, ts, ...lead, product_model_id:productModelId }
     }, 201);
 
   } catch (error) {
+    console.error("lead registration",error);
     return json({
       ok: false,
       error: "Unable to save registration"
