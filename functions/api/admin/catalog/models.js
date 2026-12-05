@@ -1,4 +1,4 @@
-import {json,getUser,isStaff,isSuper,audit,sameOrigin} from "../../../_lib/auth.js";
+import {json,getUser,isStaff,isSuper,audit,auditStatement,sameOrigin} from "../../../_lib/auth.js";
 
 const validId=value=>typeof value==="string"&&value.length>0&&value.length<=64;
 const nameValue=value=>typeof value==="string"&&value.trim().length>0&&value.trim().length<=180
@@ -62,8 +62,10 @@ export async function onRequestPost({request,env}) {
   const description=optionalText(body.description,1000);
   const priceCents=body.price_cents;
   const sortOrder=body.sort_order===undefined?0:orderValue(body.sort_order);
+  if(Object.prototype.hasOwnProperty.call(body,"is_active")&&!isSuper(auth.actor))
+    return json({ok:false,error:"Super Admin permission required."},403);
   const requestedActive=body.is_active===undefined?1:activeValue(body.is_active);
-  const active=isSuper(auth.actor)?requestedActive:0;
+  const active=isSuper(auth.actor)?requestedActive:1;
   if(!validId(productId))return json({ok:false,error:"A valid product is required."},400);
   if(!modelName)return json({ok:false,error:"Model name is required and must be 180 characters or fewer."},400);
   if(!modelCode.valid)return json({ok:false,error:"Model code must be 80 characters or fewer."},400);
@@ -79,14 +81,16 @@ export async function onRequestPost({request,env}) {
       WHERE p.id=? AND p.is_active=1 AND c.is_active=1`).bind(productId).first();
     if(!product)return json({ok:false,error:"Models can only be created under active products and categories."},400);
     const id=crypto.randomUUID();
-    await env.DB.prepare(`INSERT INTO product_models(
-      id,product_id,model_name,model_code,description,price_cents,is_active,sort_order
-    ) VALUES(?,?,?,?,?,?,?,?)`)
-      .bind(id,productId,modelName,modelCode.value,description.value,priceCents,active,sortOrder).run();
-    await audit(env,auth.actor.id,"product_model_created","product_model",id,{
-      product_id:productId,model_name:modelName,price_cents:priceCents,
-      sort_order:sortOrder,is_active:active
-    });
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO product_models(
+        id,product_id,model_name,model_code,description,price_cents,is_active,sort_order
+      ) VALUES(?,?,?,?,?,?,?,?)`)
+        .bind(id,productId,modelName,modelCode.value,description.value,priceCents,active,sortOrder),
+      auditStatement(env,auth.actor.id,"product_model_created","product_model",id,{
+        product_id:productId,model_name:modelName,price_cents:priceCents,
+        sort_order:sortOrder,is_active:active
+      })
+    ]);
     return json({ok:true,model:{
       id,product_id:productId,model_name:modelName,model_code:modelCode.value,
       description:description.value,price_cents:priceCents,is_active:active,sort_order:sortOrder

@@ -1,4 +1,4 @@
-import {json,getUser,isStaff,isSuper,audit,sameOrigin} from "../../../_lib/auth.js";
+import {json,getUser,isStaff,isSuper,audit,auditStatement,sameOrigin} from "../../../_lib/auth.js";
 
 const nameValue=value=>typeof value==="string"&&value.trim().length>0&&value.trim().length<=120
   ?value.trim():null;
@@ -33,16 +33,25 @@ export async function onRequestPost({request,env}) {
   let body;
   try{body=await request.json();}catch{return json({ok:false,error:"Invalid JSON."},400);}
   if(!body||typeof body!=="object"||Array.isArray(body))return json({ok:false,error:"Invalid request."},400);
+  if(Object.prototype.hasOwnProperty.call(body,"is_active")&&!isSuper(auth.actor))
+    return json({ok:false,error:"Super Admin permission required."},403);
   const name=nameValue(body.name);
   const sortOrder=body.sort_order===undefined?0:orderValue(body.sort_order);
+  const requestedActive=body.is_active===undefined?1:activeValue(body.is_active);
+  const active=isSuper(auth.actor)?requestedActive:1;
   if(!name)return json({ok:false,error:"Category name is required and must be 120 characters or fewer."},400);
   if(sortOrder===null)return json({ok:false,error:"Sort order must be a non-negative integer."},400);
+  if(requestedActive===null)return json({ok:false,error:"is_active must be a boolean."},400);
   const id=crypto.randomUUID();
   try {
-    await env.DB.prepare(`INSERT INTO product_categories(id,name,is_active,sort_order)
-      VALUES(?,?,1,?)`).bind(id,name,sortOrder).run();
-    await audit(env,auth.actor.id,"category_created","product_category",id,{name,sort_order:sortOrder});
-    return json({ok:true,category:{id,name,is_active:1,sort_order:sortOrder}},201);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO product_categories(id,name,is_active,sort_order)
+        VALUES(?,?,?,?)`).bind(id,name,active,sortOrder),
+      auditStatement(env,auth.actor.id,"category_created","product_category",id,{
+        name,is_active:active,sort_order:sortOrder
+      })
+    ]);
+    return json({ok:true,category:{id,name,is_active:active,sort_order:sortOrder}},201);
   } catch(error) {
     if(String(error?.message||"").includes("UNIQUE constraint failed"))
       return json({ok:false,error:"A category with that name already exists."},409);

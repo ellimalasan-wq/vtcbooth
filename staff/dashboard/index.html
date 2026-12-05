@@ -566,8 +566,10 @@ tbody tr:last-child td{border-bottom:0}
         <form id="createCategoryForm" class="grid">
           <div class="field"><label for="newCategoryName">Category name</label><input id="newCategoryName" maxlength="120" required></div>
           <div class="field"><label for="newCategoryOrder">Sort order</label><input id="newCategoryOrder" type="number" min="0" max="1000000" value="0" required></div>
+          <div class="field" id="newCategoryActiveField" hidden><label for="newCategoryActive">Active status</label><label class="status"><input id="newCategoryActive" type="checkbox" checked> Active</label></div>
           <div class="field full"><button class="btn btn-primary sm" type="submit">Add category</button></div>
         </form>
+        <p class="settings-help" id="categoryActivationHelp" hidden>New records created by Admin accounts are active immediately.</p>
         <p class="settings-help">Edit the category name or sort order below, then select Save changes.</p>
         <div class="settings-list" id="categoryRows" aria-live="polite"></div>
       </div>
@@ -578,8 +580,10 @@ tbody tr:last-child td{border-bottom:0}
           <div class="field"><label for="newProductCategory">Category</label><select id="newProductCategory" required></select></div>
           <div class="field"><label for="newProductName">Product name</label><input id="newProductName" maxlength="180" required></div>
           <div class="field"><label for="newProductOrder">Sort order</label><input id="newProductOrder" type="number" min="0" max="1000000" value="0" required></div>
+          <div class="field" id="newProductActiveField" hidden><label for="newProductActive">Active status</label><label class="status"><input id="newProductActive" type="checkbox" checked> Active</label></div>
           <div class="field full"><button class="btn btn-primary sm" type="submit">Add product</button></div>
         </form>
+        <p class="settings-help" id="productActivationHelp" hidden>New records created by Admin accounts are active immediately.</p>
         <p class="settings-help">Edit the product category, name or sort order below, then select Save changes.</p>
         <div class="settings-list" id="productRows" aria-live="polite"></div>
       </div>
@@ -596,6 +600,7 @@ tbody tr:last-child td{border-bottom:0}
           <div class="field" id="newModelActiveField" hidden><label for="newModelActive">Active status</label><label class="status"><input id="newModelActive" type="checkbox" checked> Active</label></div>
           <div class="field full"><button class="btn btn-primary sm" type="submit">Add model</button></div>
         </form>
+        <p class="settings-help" id="modelActivationHelp" hidden>New records created by Admin accounts are active immediately.</p>
         <p class="settings-help">Models are listed under their products. Edit the details below, then select Save changes.</p>
         <div class="settings-list" id="modelRows" aria-live="polite"></div>
       </div>
@@ -852,7 +857,12 @@ function applyAuth(){
   document.body.className='role-'+role;
   $('#userManagementPanel').hidden=!isSuperAdmin;
   $('#auditLogsPanel').hidden=!isSuperAdmin;
+  $('#newCategoryActiveField').hidden=!isSuperAdmin;
+  $('#newProductActiveField').hidden=!isSuperAdmin;
   $('#newModelActiveField').hidden=!isSuperAdmin;
+  $('#categoryActivationHelp').hidden=role!=='admin';
+  $('#productActivationHelp').hidden=role!=='admin';
+  $('#modelActivationHelp').hidden=role!=='admin';
   $$('.nav-btn').forEach(button=>{
     button.style.display=(ROLE_ACCESS[role]||[]).includes(button.dataset.view)?'':'none';
   });
@@ -918,12 +928,13 @@ $('#boothUrlForm').addEventListener('submit',async e=>{
 
 $('#createUserForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const form=e.currentTarget;
   const role=$('#newUserRole').value;
   try{
     await api('/api/admin/users',{method:'POST',body:JSON.stringify({
       username:$('#newUsername').value.trim(),password:$('#newPassword').value,role
     })});
-    e.currentTarget.reset();
+    form?.reset();
     toast(`${roleLabel(role)} account created.`);
     await loadAdminSettingsView();
   }catch(error){toast(error.message||'Unable to create account.','warn',5500)}
@@ -945,15 +956,22 @@ $('#userRows').addEventListener('click',async e=>{
 
 $('#createCategoryForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const form=e.currentTarget;
+  const body={
+    name:$('#newCategoryName').value.trim(),
+    sort_order:Number($('#newCategoryOrder').value)
+  };
+  if(canManageCatalogStatus())body.is_active=$('#newCategoryActive').checked;
   try{
-    await api('/api/admin/catalog/categories',{method:'POST',body:JSON.stringify({
-      name:$('#newCategoryName').value.trim(),sort_order:Number($('#newCategoryOrder').value)
-    })});
-    e.currentTarget.reset();
-    toast('Category added.');
+    await api('/api/admin/catalog/categories',{method:'POST',body:JSON.stringify(body)});
+  }catch(error){toast(error.message||'Unable to add category.','warn',5500);return}
+  form.reset();
+  $('#newCategoryActive').checked=true;
+  toast('Category added successfully.');
+  try{
     await loadAdminSettingsView();
     await loadCatalog();
-  }catch(error){toast(error.message||'Unable to add category.','warn',5500)}
+  }catch(error){toast(`Category was saved, but refreshing the lists failed: ${error.message||'Unable to reload catalog data.'}`,'warn',5500)}
 });
 $('#categoryRows').addEventListener('click',async e=>{
   const button=e.target.closest('[data-save-category]');
@@ -978,17 +996,23 @@ $('#categoryRows').addEventListener('change',updateCatalogStatusLabel);
 
 $('#createProductForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const form=e.currentTarget;
+  const body={
+    category_id:$('#newProductCategory').value,
+    name:$('#newProductName').value.trim(),
+    sort_order:Number($('#newProductOrder').value)
+  };
+  if(canManageCatalogStatus())body.is_active=$('#newProductActive').checked;
   try{
-    await api('/api/admin/catalog/products',{method:'POST',body:JSON.stringify({
-      category_id:$('#newProductCategory').value,
-      name:$('#newProductName').value.trim(),
-      sort_order:Number($('#newProductOrder').value)
-    })});
-    e.currentTarget.reset();
-    toast('Product added.');
+    await api('/api/admin/catalog/products',{method:'POST',body:JSON.stringify(body)});
+  }catch(error){toast(error.message||'Unable to add product.','warn',5500);return}
+  form.reset();
+  $('#newProductActive').checked=true;
+  toast('Product added successfully.');
+  try{
     await loadAdminSettingsView();
     await loadCatalog();
-  }catch(error){toast(error.message||'Unable to add product.','warn',5500)}
+  }catch(error){toast(`Product was saved, but refreshing the lists failed: ${error.message||'Unable to reload catalog data.'}`,'warn',5500)}
 });
 $('#productRows').addEventListener('click',async e=>{
   const button=e.target.closest('[data-save-product]');
@@ -1014,6 +1038,7 @@ $('#productRows').addEventListener('change',updateCatalogStatusLabel);
 
 $('#createModelForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const form=e.currentTarget;
   const priceCents=priceInputToCents($('#newModelPrice').value);
   const sortOrder=Number($('#newModelOrder').value);
   if(priceCents===null)return toast('Enter a valid price with no more than two decimal places.','warn');
@@ -1029,11 +1054,13 @@ $('#createModelForm').addEventListener('submit',async e=>{
   if(canManageCatalogStatus())body.is_active=$('#newModelActive').checked;
   try{
     await api('/api/admin/catalog/models',{method:'POST',body:JSON.stringify(body)});
-    e.currentTarget.reset();
-    $('#newModelActive').checked=true;
-    toast('Product model added.');
+  }catch(error){toast(error.message||'Unable to add product model.','warn',5500);return}
+  form.reset();
+  $('#newModelActive').checked=true;
+  toast('Product model added successfully.');
+  try{
     await loadAdminSettingsView();
-  }catch(error){toast(error.message||'Unable to add product model.','warn',5500)}
+  }catch(error){toast(`Product model was saved, but refreshing the list failed: ${error.message||'Unable to reload catalog data.'}`,'warn',5500)}
 });
 $('#modelRows').addEventListener('click',async e=>{
   const button=e.target.closest('[data-save-model]');

@@ -51,9 +51,12 @@ export async function getUser(request,env) {
   await env.DB.prepare("UPDATE sessions SET last_seen_at=CURRENT_TIMESTAMP WHERE id=?").bind(row.session_id).run();
   return {id:row.id,username:row.username,role,sessionId:row.session_id};
 }
+export function auditStatement(env,actor,action,type,entityId=null,details={}) {
+  return env.DB.prepare(`INSERT INTO audit_logs(actor_user_id,action,entity_type,entity_id,details_json) VALUES(?,?,?,?,?)`)
+    .bind(actor||null,action,type,entityId,JSON.stringify(details));
+}
 export async function audit(env,actor,action,type,entityId=null,details={}) {
-  await env.DB.prepare(`INSERT INTO audit_logs(actor_user_id,action,entity_type,entity_id,details_json) VALUES(?,?,?,?,?)`)
-    .bind(actor||null,action,type,entityId,JSON.stringify(details)).run();
+  await auditStatement(env,actor,action,type,entityId,details).run();
 }
 export const isSuper=u=>u?.role==="superadmin";
 export const isStaff=u=>u?.role==="admin"||u?.role==="superadmin";
