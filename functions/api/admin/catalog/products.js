@@ -17,7 +17,8 @@ export async function onRequestGet({request,env}) {
   const auth=await actorFor(request,env);
   if(auth.response)return auth.response;
   try {
-    const rows=await env.DB.prepare(`SELECT p.id,p.category_id,c.name AS category_name,p.name,
+    const rows=await env.DB.prepare(`SELECT p.id,p.category_id,c.name AS category_name,
+      p.solution_type,p.name,
       p.is_active,p.sort_order,p.created_at,p.updated_at
       FROM products p JOIN product_categories c ON c.id=p.category_id
       ORDER BY c.sort_order,c.name,p.sort_order,p.name`).all();
@@ -46,19 +47,23 @@ export async function onRequestPost({request,env}) {
   if(sortOrder===null)return json({ok:false,error:"Sort order must be a non-negative integer."},400);
   if(requestedActive===null)return json({ok:false,error:"is_active must be a boolean."},400);
   try {
-    const category=await env.DB.prepare("SELECT id,is_active FROM product_categories WHERE id=?").bind(categoryId).first();
+    const category=await env.DB.prepare("SELECT id,is_active,solution_type FROM product_categories WHERE id=?").bind(categoryId).first();
     if(!category)return json({ok:false,error:"Category not found."},404);
     if(Number(category.is_active)!==1)
       return json({ok:false,error:"Products can only be created in active categories."},400);
+    if(body.solution_type!==undefined&&body.solution_type!==category.solution_type)
+      return json({ok:false,error:"Product type must match its category."},400);
     const id=crypto.randomUUID();
     await env.DB.batch([
-      env.DB.prepare(`INSERT INTO products(id,category_id,name,is_active,sort_order)
-        VALUES(?,?,?,?,?)`).bind(id,categoryId,name,active,sortOrder),
+      env.DB.prepare(`INSERT INTO products(id,category_id,solution_type,name,is_active,sort_order)
+        VALUES(?,?,?,?,?,?)`).bind(id,categoryId,category.solution_type,name,active,sortOrder),
       auditStatement(env,auth.actor.id,"product_created","product",id,{
-        name,category_id:categoryId,is_active:active,sort_order:sortOrder
+        name,category_id:categoryId,solution_type:category.solution_type,
+        is_active:active,sort_order:sortOrder
       })
     ]);
-    return json({ok:true,product:{id,category_id:categoryId,name,is_active:active,sort_order:sortOrder}},201);
+    return json({ok:true,product:{id,category_id:categoryId,solution_type:category.solution_type,
+      name,is_active:active,sort_order:sortOrder}},201);
   } catch(error) {
     if(String(error?.message||"").includes("UNIQUE constraint failed"))
       return json({ok:false,error:"A product with that name already exists in this category."},409);
@@ -79,12 +84,15 @@ export async function onRequestPatch({request,env}) {
     return json({ok:false,error:"Super Admin permission required."},403);
   if(!validId(body.id))return json({ok:false,error:"A valid product ID is required."},400);
   const changes=[],values=[],details={};
+  let targetSolutionType=null;
   if(Object.prototype.hasOwnProperty.call(body,"category_id")) {
     if(!validId(body.category_id))return json({ok:false,error:"A valid category is required."},400);
     let category;
-    try{category=await env.DB.prepare("SELECT id,is_active FROM product_categories WHERE id=?").bind(body.category_id).first();}
+    try{category=await env.DB.prepare("SELECT id,is_active,solution_type FROM product_categories WHERE id=?").bind(body.category_id).first();}
     catch(error){console.error("admin products category lookup",error);return json({ok:false,error:"Unable to validate category."},500);}
     if(!category)return json({ok:false,error:"Category not found."},404);
+    if(body.solution_type!==undefined&&body.solution_type!==category.solution_type)
+      return json({ok:false,error:"Product type must match its category."},400);
     if(Number(category.is_active)!==1) {
       let product;
       try{product=await env.DB.prepare("SELECT category_id FROM products WHERE id=?").bind(body.id).first();}
@@ -93,7 +101,22 @@ export async function onRequestPatch({request,env}) {
       if(product.category_id!==body.category_id)
         return json({ok:false,error:"Products can only be moved to active categories."},400);
     }
+    if(category.solution_type==="consumables") {
+      let models;
+      try {
+        models=await env.DB.prepare("SELECT COUNT(*) AS count FROM product_models WHERE product_id=?")
+          .bind(body.id).first();
+      } catch(error) {
+        console.error("admin products model lookup",error);
+        return json({ok:false,error:"Unable to validate product models."},500);
+      }
+      if(Number(models?.count)>0)
+        return json({ok:false,error:"Products with models cannot be moved to Consumables."},409);
+    }
+    targetSolutionType=category.solution_type;
     changes.push("category_id=?");values.push(body.category_id);details.category_id=body.category_id;
+  } else if(Object.prototype.hasOwnProperty.call(body,"solution_type")) {
+    return json({ok:false,error:"Choose a category to change a product's solution type."},400);
   }
   if(Object.prototype.hasOwnProperty.call(body,"name")) {
     const name=nameValue(body.name);
@@ -111,6 +134,10 @@ export async function onRequestPatch({request,env}) {
     changes.push("sort_order=?");values.push(sortOrder);details.sort_order=sortOrder;
   }
   if(!changes.length)return json({ok:false,error:"No product changes were provided."},400);
+  if(targetSolutionType!==null) {
+    changes.push("solution_type=?");values.push(targetSolutionType);
+    details.solution_type=targetSolutionType;
+  }
   changes.push("updated_at=CURRENT_TIMESTAMP");values.push(body.id);
   try {
     const result=await env.DB.prepare(`UPDATE products SET ${changes.join(",")}
