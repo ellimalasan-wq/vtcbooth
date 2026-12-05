@@ -17,7 +17,7 @@ export async function onRequestGet({request,env}) {
   const auth=await actorFor(request,env);
   if(auth.response)return auth.response;
   try {
-    const rows=await env.DB.prepare(`SELECT id,name,is_active,sort_order,created_at,updated_at
+    const rows=await env.DB.prepare(`SELECT id,name,solution_type,is_active,sort_order,created_at,updated_at
       FROM product_categories ORDER BY sort_order,name`).all();
     return json({ok:true,categories:rows.results||[]});
   } catch(error) {
@@ -36,22 +36,25 @@ export async function onRequestPost({request,env}) {
   if(Object.prototype.hasOwnProperty.call(body,"is_active")&&!isSuper(auth.actor))
     return json({ok:false,error:"Super Admin permission required."},403);
   const name=nameValue(body.name);
+  const solutionType=body.solution_type===undefined?"equipment":body.solution_type;
   const sortOrder=body.sort_order===undefined?0:orderValue(body.sort_order);
   const requestedActive=body.is_active===undefined?1:activeValue(body.is_active);
   const active=isSuper(auth.actor)?requestedActive:1;
   if(!name)return json({ok:false,error:"Category name is required and must be 120 characters or fewer."},400);
+  if(solutionType!=="equipment"&&solutionType!=="consumables")
+    return json({ok:false,error:"Choose Equipment or Consumables."},400);
   if(sortOrder===null)return json({ok:false,error:"Sort order must be a non-negative integer."},400);
   if(requestedActive===null)return json({ok:false,error:"is_active must be a boolean."},400);
   const id=crypto.randomUUID();
   try {
     await env.DB.batch([
-      env.DB.prepare(`INSERT INTO product_categories(id,name,is_active,sort_order)
-        VALUES(?,?,?,?)`).bind(id,name,active,sortOrder),
+      env.DB.prepare(`INSERT INTO product_categories(id,name,solution_type,is_active,sort_order)
+        VALUES(?,?,?,?,?)`).bind(id,name,solutionType,active,sortOrder),
       auditStatement(env,auth.actor.id,"category_created","product_category",id,{
-        name,is_active:active,sort_order:sortOrder
+        name,solution_type:solutionType,is_active:active,sort_order:sortOrder
       })
     ]);
-    return json({ok:true,category:{id,name,is_active:active,sort_order:sortOrder}},201);
+    return json({ok:true,category:{id,name,solution_type:solutionType,is_active:active,sort_order:sortOrder}},201);
   } catch(error) {
     if(String(error?.message||"").includes("UNIQUE constraint failed"))
       return json({ok:false,error:"A category with that name already exists."},409);
@@ -78,6 +81,33 @@ export async function onRequestPatch({request,env}) {
     const name=nameValue(body.name);
     if(!name)return json({ok:false,error:"Category name is required and must be 120 characters or fewer."},400);
     changes.push("name=?");values.push(name);details.name=name;
+  }
+  if(Object.prototype.hasOwnProperty.call(body,"solution_type")) {
+    const solutionType=body.solution_type;
+    if(solutionType!=="equipment"&&solutionType!=="consumables")
+      return json({ok:false,error:"Choose Equipment or Consumables."},400);
+    let category;
+    try {
+      category=await env.DB.prepare("SELECT id,solution_type FROM product_categories WHERE id=?")
+        .bind(body.id).first();
+    } catch(error) {
+      console.error("admin categories type lookup",error);
+      return json({ok:false,error:"Unable to validate category type."},500);
+    }
+    if(!category)return json({ok:false,error:"Category not found."},404);
+    if(category.solution_type!==solutionType) {
+      let products;
+      try {
+        products=await env.DB.prepare("SELECT COUNT(*) AS count FROM products WHERE category_id=?")
+          .bind(body.id).first();
+      } catch(error) {
+        console.error("admin categories product lookup",error);
+        return json({ok:false,error:"Unable to validate category products."},500);
+      }
+      if(Number(products?.count)>0)
+        return json({ok:false,error:"Move or remove this category's products before changing its solution type."},409);
+    }
+    changes.push("solution_type=?");values.push(solutionType);details.solution_type=solutionType;
   }
   if(Object.prototype.hasOwnProperty.call(body,"is_active")) {
     const active=activeValue(body.is_active);

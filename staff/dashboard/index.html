@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="/csv-export.js"></script>
+<script src="/lead-data.js"></script>
 <style>
 :root{
   --paper:#F3F7F5; --panel:#FFFFFF; --ink:#122E28; --pine:#0A322C; --pine-2:#0E3F37;
@@ -18,6 +20,7 @@
   --font-d:'Bricolage Grotesque',sans-serif; --font-b:'IBM Plex Sans',sans-serif; --font-m:'IBM Plex Mono',monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{font-family:var(--font-b);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -191,6 +194,7 @@ tbody tr:last-child td{border-bottom:0}
 .td-contact b{color:var(--ink);font-weight:500;display:block;font-size:13px}
 .td-prod b{font-size:13.5px}
 .td-prod .cat{font:500 10.5px var(--font-m);color:var(--teal);letter-spacing:.03em;display:block;margin-top:2px}
+.td-prod .lead-equipment-line{padding:4px 0;border-bottom:1px solid var(--line)}
 .badge{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--font-b);border-radius:99px;padding:5px 11px;text-transform:uppercase;letter-spacing:.05em}
 .badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .b-hot{background:#FDE8E2;color:#B93A12}
@@ -225,8 +229,8 @@ tbody tr:last-child td{border-bottom:0}
 .model-price-edit{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
 .model-price-edit input{flex:1}
 .settings-row.user-row{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
-.settings-row.category-row{grid-template-columns:minmax(160px,2fr) minmax(90px,.7fr) auto auto}
-.settings-row.product-row{grid-template-columns:minmax(120px,1fr) minmax(130px,1.3fr) minmax(85px,.6fr) auto auto}
+.settings-row.category-row{grid-template-columns:minmax(150px,1.4fr) minmax(125px,1fr) minmax(75px,.6fr) auto auto}
+.settings-row.product-row{grid-template-columns:minmax(95px,.7fr) minmax(120px,1fr) minmax(130px,1.2fr) minmax(75px,.5fr) auto auto}
 .settings-row.model-row{grid-template-columns:minmax(120px,1.2fr) minmax(90px,.8fr) minmax(120px,1.2fr) minmax(105px,.8fr) minmax(75px,.5fr) auto auto}
 .model-group+.model-group{margin-top:16px}
 .settings-row.audit-row{grid-template-columns:minmax(125px,1fr) minmax(100px,.7fr) minmax(150px,1fr) minmax(180px,2fr)}
@@ -310,6 +314,10 @@ tbody tr:last-child td{border-bottom:0}
       <button class="nav-btn" data-view="settings" id="navSettings">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 00-1.75.77l-.04.07h-3.2l-.04-.07a1.7 1.7 0 00-1.75-.77l-.08.02-1.6-2.77.06-.06A1.7 1.7 0 008 15l-.07-.04v-3.2L8 11.72a1.7 1.7 0 00-.34-1.88l-.06-.06 1.6-2.77.08.02a1.7 1.7 0 001.75-.77l.04-.07h3.2l.04.07a1.7 1.7 0 001.75.77l.08-.02 1.6 2.77-.06.06a1.7 1.7 0 00-.34 1.88l.07.04v3.2z"/></svg>
         Admin Settings
+      </button>
+      <button class="nav-btn" data-view="data" id="navDataManagement" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3z"/><path d="M12 12v9M3.3 7.7L12 12l8.7-4.3"/></svg>
+        Data Management
       </button>
     </nav>
     <div class="ecg" aria-hidden="true">
@@ -452,10 +460,26 @@ tbody tr:last-child td{border-bottom:0}
       <div class="toolbar">
         <div class="search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input type="text" id="fSearch" placeholder="Search name, facility, product, email…">
+          <input type="text" id="fSearch" placeholder="Search name, institution, profile, product, email…">
         </div>
+          <select id="fSolution"><option value="">All solution types</option><option value="equipment">Equipment</option><option value="consumables">Consumables</option></select>
         <select id="fCat"><option value="">All categories</option></select>
         <select id="fPri"><option value="">All temps</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
+        <select id="fInquiry"><option value="">All inquiry preferences</option>
+          <option>Quotation</option><option>Schedule for Product Presentation</option>
+          <option>Schedule for Product Demonstration</option><option>Product Catalog</option>
+          <option>Product Brochure / Technical Specifications</option>
+          <option>Information on Upcoming Events, Seminars, and Activities</option><option>Others</option>
+        </select>
+        <select id="fCommunication"><option value="">All communication methods</option>
+          <option>Email</option><option>Phone Call</option><option>Viber</option><option>In-person Visit</option>
+        </select>
+        <select id="fSatisfaction"><option value="">All satisfaction responses</option>
+          <option>Yes</option><option>No</option><option>Needs Improvement</option>
+        </select>
+        <select id="fConsent"><option value="">All consent statuses</option>
+          <option value="consented">Consent recorded</option><option value="not-recorded">Not recorded</option>
+        </select>
         <span class="count-txt" id="countTxt"></span>
       </div>
 
@@ -550,8 +574,19 @@ tbody tr:last-child td{border-bottom:0}
         </form>
       </div>
 
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><span class="step">02</span><h3>Privacy Notice</h3></div>
+        <form id="privacyNoticeUrlForm" class="grid">
+          <div class="field full"><label for="privacyNoticeUrlInput">VTC Privacy Notice URL</label>
+            <input id="privacyNoticeUrlInput" type="url" maxlength="500" placeholder="https://www.example.com/privacy-notice">
+            <span class="hint">This optional link is displayed beside the required consent statement on visitor registrations.</span>
+          </div>
+          <div class="field full"><button class="btn btn-primary sm" type="submit">Save Privacy Notice link</button></div>
+        </form>
+      </div>
+
       <div class="panel" id="userManagementPanel" style="margin-top:20px" hidden>
-        <div class="panel-head"><span class="step">02</span><h3>Staff accounts</h3></div>
+        <div class="panel-head"><span class="step">03</span><h3>Staff accounts</h3></div>
         <form id="createUserForm" class="grid">
           <div class="field"><label for="newUsername">Username</label><input id="newUsername" autocomplete="off" minlength="3" maxlength="32" required></div>
           <div class="field"><label for="newPassword">Temporary password</label><input id="newPassword" type="password" minlength="14" maxlength="128" autocomplete="new-password" required></div>
@@ -562,9 +597,10 @@ tbody tr:last-child td{border-bottom:0}
       </div>
 
       <div class="panel" style="margin-top:20px">
-        <div class="panel-head"><span class="step">03</span><h3>Product categories</h3></div>
+        <div class="panel-head"><span class="step">04</span><h3>Product categories</h3></div>
         <form id="createCategoryForm" class="grid">
           <div class="field"><label for="newCategoryName">Category name</label><input id="newCategoryName" maxlength="120" required></div>
+          <div class="field"><label for="newCategorySolutionType">Solution type</label><select id="newCategorySolutionType" required><option value="equipment">Equipment</option><option value="consumables">Consumables</option></select></div>
           <div class="field"><label for="newCategoryOrder">Sort order</label><input id="newCategoryOrder" type="number" min="0" max="1000000" value="0" required></div>
           <div class="field" id="newCategoryActiveField" hidden><label for="newCategoryActive">Active status</label><label class="status"><input id="newCategoryActive" type="checkbox" checked> Active</label></div>
           <div class="field full"><button class="btn btn-primary sm" type="submit">Add category</button></div>
@@ -575,8 +611,9 @@ tbody tr:last-child td{border-bottom:0}
       </div>
 
       <div class="panel" style="margin-top:20px">
-        <div class="panel-head"><span class="step">04</span><h3>Products</h3></div>
+        <div class="panel-head"><span class="step">05</span><h3>Products</h3></div>
         <form id="createProductForm" class="grid">
+          <div class="field"><label for="newProductSolutionType">Solution type</label><select id="newProductSolutionType" required><option value="equipment">Equipment</option><option value="consumables">Consumables</option></select></div>
           <div class="field"><label for="newProductCategory">Category</label><select id="newProductCategory" required></select></div>
           <div class="field"><label for="newProductName">Product name</label><input id="newProductName" maxlength="180" required></div>
           <div class="field"><label for="newProductOrder">Sort order</label><input id="newProductOrder" type="number" min="0" max="1000000" value="0" required></div>
@@ -589,7 +626,7 @@ tbody tr:last-child td{border-bottom:0}
       </div>
 
       <div class="panel" style="margin-top:20px">
-        <div class="panel-head"><span class="step">05</span><h3>Product models &amp; prices</h3></div>
+        <div class="panel-head"><span class="step">06</span><h3>Equipment models &amp; prices</h3></div>
         <form id="createModelForm" class="grid">
           <div class="field"><label for="newModelProduct">Product</label><select id="newModelProduct" required></select></div>
           <div class="field"><label for="newModelName">Model name</label><input id="newModelName" maxlength="180" required></div>
@@ -606,8 +643,46 @@ tbody tr:last-child td{border-bottom:0}
       </div>
 
       <div class="panel" id="auditLogsPanel" style="margin-top:20px" hidden>
-        <div class="panel-head"><span class="step">06</span><h3>Audit log</h3></div>
+        <div class="panel-head"><span class="step">07</span><h3>Audit log</h3></div>
         <div class="settings-list" id="auditRows" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-data" hidden>
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Super Admin · Data Management</div>
+          <h2>Manage stored records</h2>
+        </div>
+        <span class="chip">Every completed operation is recorded in the audit log</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="step">01</span><h3>Clear All Leads</h3></div>
+        <p class="settings-help">Deletes leads and all related Equipment, Consumables, and consent-history rows. Users, sessions, catalog, settings, and audit history are preserved.</p>
+        <button class="btn btn-light sm" type="button" data-preview-operation="clear_leads">Preview affected records</button>
+        <div class="data-preview" id="clearLeadsPreview" style="margin-top:16px" hidden>
+          <p>Preview: <b><span data-count="leads">0</span></b> leads, <b><span data-count="equipment">0</span></b> Equipment rows, <b><span data-count="consumables">0</span></b> Consumables rows, and <b><span data-count="consent_history">0</span></b> consent-history records.</p>
+          <form class="grid" data-clear-operation="clear_leads">
+            <div class="field"><label>Type DELETE ALL LEADS exactly</label><input data-confirmation autocomplete="off" required></div>
+            <div class="field"><label>Re-enter your password</label><input data-password type="password" autocomplete="current-password" required></div>
+            <div class="field full"><button class="btn btn-ghost sm" type="submit">Clear all leads</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><span class="step">02</span><h3>Clear Product Catalog</h3></div>
+        <p class="settings-help">Deletes models, products, and categories. Existing leads and historical Equipment and Consumables snapshots, users, sessions, settings, and audit history are preserved.</p>
+        <button class="btn btn-light sm" type="button" data-preview-operation="clear_catalog">Preview affected records</button>
+        <div class="data-preview" id="clearCatalogPreview" style="margin-top:16px" hidden>
+          <p>Preview: <b><span data-count="categories">0</span></b> categories, <b><span data-count="products">0</span></b> products, and <b><span data-count="models">0</span></b> models.</p>
+          <form class="grid" data-clear-operation="clear_catalog">
+            <div class="field"><label>Type DELETE ALL CATALOG exactly</label><input data-confirmation autocomplete="off" required></div>
+            <div class="field"><label>Re-enter your password</label><input data-password type="password" autocomplete="current-password" required></div>
+            <div class="field full"><button class="btn btn-ghost sm" type="submit">Clear product catalog</button></div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -645,7 +720,7 @@ tbody tr:last-child td{border-bottom:0}
 const ROLE_ACCESS = {
   guest:      [],
   admin:      ['leads','qr','settings'],
-  superadmin: ['leads','qr','settings'],
+  superadmin: ['leads','qr','settings','data'],
   staff:      ['leads'],
 };
 
@@ -682,9 +757,10 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'V-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,4).toUpperCase();
 
-let leads=[], settings={event:localStorage.getItem(LS_EVT)||'VTC Booth',boothUrl:''};
+let leads=[], settings={event:localStorage.getItem(LS_EVT)||'VTC Booth',boothUrl:'',privacyNoticeUrl:''};
 let catalog=[], adminUsers=[], adminCategories=[], adminProducts=[], adminModels=[], auditLogs=[];
-let filters={q:'',cat:'',pri:''};
+const dataManagementChallenges={};
+let filters={q:'',solution:'',cat:'',pri:'',inquiry:'',communication:'',satisfaction:'',consent:''};
 let currentView='leads';
 
 function toast(msg,type='ok',ms=3200){
@@ -725,6 +801,7 @@ async function loadLeads(){
 async function loadBoothSettings(){
   const data=await api('/api/admin/settings');
   settings.boothUrl=data.settings?.booth_url||'';
+  settings.privacyNoticeUrl=data.settings?.privacy_notice_url||'';
   if(!$('#qrBase').dataset.userEdited)
     $('#qrBase').value=settings.boothUrl||location.origin+'/';
   return data;
@@ -749,12 +826,86 @@ async function loadAdminSettingsView(){
     renderAuditLogs();
   }
   settings.boothUrl=settingsData.settings?.booth_url||'';
+  settings.privacyNoticeUrl=settingsData.settings?.privacy_notice_url||'';
   $('#boothUrlInput').value=settings.boothUrl||location.origin+'/';
+  $('#privacyNoticeUrlInput').value=settings.privacyNoticeUrl;
   if(!$('#qrBase').dataset.userEdited)$('#qrBase').value=settings.boothUrl||location.origin+'/';
   renderSettingsCategories();
   renderSettingsProducts();
   renderSettingsModels();
 }
+async function previewDataManagement(operation,button){
+  const preview=operation==='clear_leads'?$('#clearLeadsPreview'):$('#clearCatalogPreview');
+  button.disabled=true;
+  try{
+    const data=await api('/api/admin/data-management',{method:'POST',body:JSON.stringify({
+      action:'preview',operation
+    })});
+    dataManagementChallenges[operation]=data.challenge;
+    Object.entries(data.counts||{}).forEach(([key,value])=>{
+      const field=preview.querySelector(`[data-count="${key}"]`);
+      if(field)field.textContent=String(value);
+    });
+    const form=preview.querySelector('[data-clear-operation]');
+    form.reset();
+    preview.hidden=false;
+    toast('Preview ready. The server will count records again during confirmation.');
+  }catch(error){
+    toast(error.message||'Unable to preview affected records.','warn',5500);
+  }finally{
+    button.disabled=false;
+  }
+}
+$$('[data-preview-operation]').forEach(button=>button.addEventListener('click',()=>{
+  previewDataManagement(button.dataset.previewOperation,button);
+}));
+$$('[data-clear-operation]').forEach(form=>form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const operation=form.dataset.clearOperation;
+  const requiredText=operation==='clear_leads'?'DELETE ALL LEADS':'DELETE ALL CATALOG';
+  const confirmation=form.querySelector('[data-confirmation]').value;
+  if(confirmation!==requiredText){
+    toast(`Type ${requiredText} exactly to continue.`,'warn',5500);
+    return;
+  }
+  const challenge=dataManagementChallenges[operation];
+  if(!challenge){
+    toast('Preview this operation again before confirming.','warn',5500);
+    return;
+  }
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=true;
+  try{
+    const data=await api('/api/admin/data-management',{method:'POST',body:JSON.stringify({
+      action:'clear',operation,challenge,confirmation,
+      password:form.querySelector('[data-password]').value
+    })});
+    dataManagementChallenges[operation]=null;
+    form.reset();
+    form.closest('.data-preview').hidden=true;
+    const counts=data.counts||{};
+    const detail=operation==='clear_leads'
+      ?`${counts.leads||0} leads, ${counts.equipment||0} Equipment rows, ${counts.consumables||0} Consumables rows, and ${counts.consent_history||0} consent-history records`
+      :`${counts.categories||0} categories, ${counts.products||0} products, and ${counts.models||0} models`;
+    toast(data.replayed
+      ?`This request was already completed; no records were deleted again. ${detail} were affected.`
+      :`${data.message} ${detail} deleted.`);
+    try{
+      if(operation==='clear_leads')await loadLeads();
+      else{
+        await loadAdminSettingsView();
+        await loadCatalog();
+      }
+    }catch(error){
+      toast(`Operation succeeded, but refreshing the dashboard failed: ${error.message||'Unable to refresh.'}`,'warn',5500);
+    }
+  }catch(error){
+    toast(error.message||'Unable to complete the data management operation.','warn',5500);
+  }finally{
+    form.querySelector('[data-password]').value='';
+    submit.disabled=false;
+  }
+}));
 function renderSettingsUsers(){
   const rows=$('#userRows');
   if(!adminUsers.length){rows.innerHTML='<div class="settings-empty">No staff accounts found.</div>';return}
@@ -775,16 +926,25 @@ function renderSettingsCategories(){
   else rows.innerHTML=adminCategories.map(category=>`
     <div class="settings-row category-row">
       <input data-category-name="${esc(category.id)}" aria-label="Category name" value="${esc(category.name)}" maxlength="120">
+      <select data-category-type="${esc(category.id)}" aria-label="Category solution type">
+        <option value="equipment" ${category.solution_type==='equipment'?'selected':''}>Equipment</option>
+        <option value="consumables" ${category.solution_type==='consumables'?'selected':''}>Consumables</option>
+      </select>
       <input data-category-order="${esc(category.id)}" aria-label="Category sort order" type="number" min="0" max="1000000" value="${Number(category.sort_order)||0}">
       ${canManageCatalogStatus()?`<label class="status"><input data-category-active="${esc(category.id)}" type="checkbox" aria-label="Set category active" ${Number(category.is_active)===1?'checked':''}> <span data-status-label>${Number(category.is_active)===1?'Active':'Inactive'}</span></label>`:`<span class="status">${Number(category.is_active)===1?'Active':'Inactive'}</span>`}
       <button class="btn btn-light sm" type="button" data-save-category="${esc(category.id)}">Save changes</button>
     </div>`).join('');
-  const activeCategories=adminCategories.filter(category=>Number(category.is_active)===1);
+  renderNewProductCategories();
+}
+function renderNewProductCategories(){
+  const solutionType=$('#newProductSolutionType').value;
+  const activeCategories=adminCategories.filter(category=>
+    category.solution_type===solutionType&&Number(category.is_active)===1);
   const options=activeCategories.map(category=>`<option value="${esc(category.id)}">${esc(category.name)}</option>`).join('');
   const categorySelect=$('#newProductCategory');
   categorySelect.innerHTML=options
     ?`<option value="">Choose an active category…</option>${options}`
-    :`<option value="">${adminCategories.length?'No active categories available':'Add a category first'}</option>`;
+    :`<option value="">${adminCategories.length?'No active categories for this type':'Add a category first'}</option>`;
   categorySelect.disabled=!activeCategories.length;
   $('#createProductForm button[type="submit"]').disabled=!activeCategories.length;
 }
@@ -792,8 +952,9 @@ function renderSettingsProducts(){
   const rows=$('#productRows');
   if(!adminProducts.length){rows.innerHTML='<div class="settings-empty">No products found.</div>';return}
   rows.innerHTML=adminProducts.map(product=>{
-    const options=adminCategories.map(category=>`<option value="${esc(category.id)}" ${category.id===product.category_id?'selected':''} ${Number(category.is_active)!==1&&category.id!==product.category_id?'disabled':''}>${esc(category.name)}${Number(category.is_active)===1?'':' (inactive)'}</option>`).join('');
+    const options=adminCategories.map(category=>`<option value="${esc(category.id)}" ${category.id===product.category_id?'selected':''} ${Number(category.is_active)!==1&&category.id!==product.category_id?'disabled':''}>${esc(category.name)} · ${category.solution_type==='consumables'?'Consumables':'Equipment'}${Number(category.is_active)===1?'':' (inactive)'}</option>`).join('');
     return `<div class="settings-row product-row">
+      <span class="chip">${product.solution_type==='consumables'?'Consumables':'Equipment'}</span>
       <select data-product-category="${esc(product.id)}" aria-label="Product category">${options}</select>
       <input data-product-name="${esc(product.id)}" aria-label="Product name" value="${esc(product.name)}" maxlength="180">
       <input data-product-order="${esc(product.id)}" aria-label="Product sort order" type="number" min="0" max="1000000" value="${Number(product.sort_order)||0}">
@@ -804,7 +965,8 @@ function renderSettingsProducts(){
 }
 function renderSettingsModels(){
   const rows=$('#modelRows');
-  const activeProducts=adminProducts.filter(product=>{
+  const equipmentProducts=adminProducts.filter(product=>product.solution_type==='equipment');
+  const activeProducts=equipmentProducts.filter(product=>{
     const category=adminCategories.find(item=>item.id===product.category_id);
     return Number(product.is_active)===1&&Number(category?.is_active)===1;
   });
@@ -814,8 +976,8 @@ function renderSettingsModels(){
     :`<option value="">No active products available</option>`;
   productSelect.disabled=!activeProducts.length;
   $('#createModelForm button[type="submit"]').disabled=!activeProducts.length;
-  if(!adminProducts.length){rows.innerHTML='<div class="settings-empty">Add a product before creating models.</div>';return}
-  rows.innerHTML=adminProducts.map(product=>{
+  if(!equipmentProducts.length){rows.innerHTML='<div class="settings-empty">No Equipment products available for models.</div>';return}
+  rows.innerHTML=equipmentProducts.map(product=>{
     const category=adminCategories.find(item=>item.id===product.category_id);
     const parentInactive=Number(product.is_active)!==1||Number(category?.is_active)!==1;
     const models=adminModels.filter(model=>model.product_id===product.id);
@@ -855,6 +1017,7 @@ function applyAuth(){
   const role=currentRole();
   const isSuperAdmin=role==='superadmin';
   document.body.className='role-'+role;
+  $('#navDataManagement').hidden=!isSuperAdmin;
   $('#userManagementPanel').hidden=!isSuperAdmin;
   $('#auditLogsPanel').hidden=!isSuperAdmin;
   $('#newCategoryActiveField').hidden=!isSuperAdmin;
@@ -873,7 +1036,7 @@ function applyAuth(){
     $('#railRole').textContent=roleLabel(role)+' · '+authUser.username;
     $('#railRole').classList.toggle('super',role==='superadmin');
   }
-  // No bulk-delete API exists. Keep this destructive control unavailable.
+  // Keep the legacy bulk-delete button unavailable; Data Management uses the protected API below.
   $('#clearAllBtn').hidden=true;
   $('#demoBtn').hidden=true;
   switchView('leads');
@@ -925,6 +1088,18 @@ $('#boothUrlForm').addEventListener('submit',async e=>{
     await loadAdminSettingsView();
   }catch(error){toast(error.message||'Unable to save booth link.','warn',5500)}
 });
+$('#privacyNoticeUrlForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    const data=await api('/api/admin/settings',{method:'PATCH',body:JSON.stringify({
+      privacy_notice_url:$('#privacyNoticeUrlInput').value.trim()
+    })});
+    settings.privacyNoticeUrl=data.settings.privacy_notice_url||'';
+    $('#privacyNoticeUrlInput').value=settings.privacyNoticeUrl;
+    toast('Privacy Notice link saved.');
+    await loadAdminSettingsView();
+  }catch(error){toast(error.message||'Unable to save the Privacy Notice link.','warn',5500)}
+});
 
 $('#createUserForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -959,6 +1134,7 @@ $('#createCategoryForm').addEventListener('submit',async e=>{
   const form=e.currentTarget;
   const body={
     name:$('#newCategoryName').value.trim(),
+    solution_type:$('#newCategorySolutionType').value,
     sort_order:Number($('#newCategoryOrder').value)
   };
   if(canManageCatalogStatus())body.is_active=$('#newCategoryActive').checked;
@@ -983,6 +1159,7 @@ $('#categoryRows').addEventListener('click',async e=>{
     const changes={
       id:button.dataset.saveCategory,
       name:row.querySelector('[data-category-name]').value.trim(),
+      solution_type:row.querySelector('[data-category-type]').value,
       sort_order:sortOrder
     };
     if(canManageCatalogStatus())changes.is_active=row.querySelector('[data-category-active]').checked;
@@ -994,10 +1171,12 @@ $('#categoryRows').addEventListener('click',async e=>{
 });
 $('#categoryRows').addEventListener('change',updateCatalogStatusLabel);
 
+$('#newProductSolutionType').addEventListener('change',renderNewProductCategories);
 $('#createProductForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget;
   const body={
+    solution_type:$('#newProductSolutionType').value,
     category_id:$('#newProductCategory').value,
     name:$('#newProductName').value.trim(),
     sort_order:Number($('#newProductOrder').value)
@@ -1024,6 +1203,8 @@ $('#productRows').addEventListener('click',async e=>{
     const changes={
       id:button.dataset.saveProduct,
       category_id:row.querySelector('[data-product-category]').value,
+      solution_type:adminCategories.find(category=>
+        category.id===row.querySelector('[data-product-category]').value)?.solution_type,
       name:row.querySelector('[data-product-name]').value.trim(),
       sort_order:sortOrder
     };
@@ -1096,8 +1277,14 @@ async function loadCatalog(){
   $('#fCategory').disabled=true;
   $('#fProduct').disabled=true;
   try{
-    const data=await api('/api/catalog');
-    catalog=Array.isArray(data.categories)?data.categories:[];
+    const [equipment,consumables]=await Promise.all([
+      api('/api/catalog?solution_type=equipment'),
+      api('/api/catalog?solution_type=consumables')
+    ]);
+    catalog=[
+      ...(Array.isArray(equipment.categories)?equipment.categories:[]),
+      ...(Array.isArray(consumables.categories)?consumables.categories:[])
+    ];
     $('#fCategory').innerHTML='<option value="">Select a solution…</option>';
     $('#fCat').innerHTML='<option value="">All categories</option>';
     catalog.forEach(category=>{
@@ -1171,14 +1358,43 @@ function renderStats(){
   countUp($('#statHot'),leads.filter(l=>l.priority==='Hot').length);
 }
 
-['fSearch','fCat','fPri'].forEach(id=>$('#'+id).addEventListener('input',()=>{
-  filters={q:$('#fSearch').value.toLowerCase(),cat:$('#fCat').value,pri:$('#fPri').value};
+['fSearch','fSolution','fCat','fPri','fInquiry','fCommunication','fSatisfaction','fConsent']
+  .forEach(id=>$('#'+id).addEventListener('input',()=>{
+  filters={
+    q:$('#fSearch').value.toLowerCase(),
+    solution:$('#fSolution').value,
+    cat:$('#fCat').value,
+    pri:$('#fPri').value,
+    inquiry:$('#fInquiry').value,
+    communication:$('#fCommunication').value,
+    satisfaction:$('#fSatisfaction').value,
+    consent:$('#fConsent').value
+  };
   renderTable();}));
 function visibleLeads(){
   return leads.filter(l=>{
-    if(filters.cat&&l.category!==filters.cat)return false;
+    const solution=VTCBoothLeads.solutionType(l);
+    const items=VTCBoothLeads.lineItems(l);
+    const preferences=Array.isArray(l.inquiry_preferences)?l.inquiry_preferences:[];
+    if(filters.solution&&solution!==filters.solution)return false;
+    if(filters.cat&&l.category!==filters.cat&&
+       !items.some(item=>item.category_name===filters.cat))return false;
     if(filters.pri&&l.priority!==filters.pri)return false;
-    if(filters.q){const hay=[l.name,l.facility,l.product,l.model_name_snapshot,l.category,l.email,l.mobile].join(' ').toLowerCase();
+    if(filters.inquiry&&!preferences.includes(filters.inquiry))return false;
+    if(filters.communication&&l.preferred_communication_method!==filters.communication)return false;
+    if(filters.satisfaction&&l.customer_satisfaction!==filters.satisfaction)return false;
+    if(filters.consent==='consented'&&!l.privacy_consent)return false;
+    if(filters.consent==='not-recorded'&&l.privacy_consent_at)return false;
+    if(filters.q){const solutionText=items.map(item=>[
+      item.category_name,item.product_name,item.model_name,item.quantity
+    ].join(' ')).join(' ');
+      const hay=[l.name,l.facility,l.product,l.model_name_snapshot,l.category,l.email,l.mobile,
+        l.project_timeline,l.remarks,solution,solutionText,preferences.join(' '),
+        l.inquiry_other,l.preferred_communication_method,l.customer_satisfaction,
+        l.customer_feedback,l.privacy_consent_text_version,l.designation,l.department,
+        l.hospital_type,l.hospital_type_other,l.existing_client,
+        Array.isArray(l.acquired_brands)?l.acquired_brands.join(' '):'',
+        l.brands_other,l.partnership_duration].join(' ').toLowerCase();
       if(!hay.includes(filters.q))return false}
     return true;
   }).sort((a,b)=>b.ts.localeCompare(a.ts));
@@ -1191,14 +1407,26 @@ function renderTable(){
   $('#countTxt').textContent=leads.length?`Showing ${rows.length} of ${leads.length}`:'';
   tb.innerHTML=rows.map((l,i)=>{
     const d=new Date(l.ts);
+    const solution=VTCBoothLeads.solutionType(l);
+    const items=VTCBoothLeads.lineItems(l).map(item=>solution==='consumables'
+      ?`<div class="lead-equipment-line"><b>${esc(item.product_name||l.product)}</b>
+          <span class="cat">${esc(item.category_name||l.category)} · Estimated quantity ${item.quantity}</span>
+        </div>`
+      :`<div class="lead-equipment-line"><b>${esc(item.product_name||l.product)}</b>
+          <span class="cat">${esc(item.category_name||l.category)} · ${esc(item.model_name||'No model')}</span>
+          <span class="cat">Qty ${item.quantity==null?'—':item.quantity} · Unit ${item.unit_price_cents==null?'—':formatPHP(item.unit_price_cents)} · Subtotal ${item.subtotal_cents==null?'—':formatPHP(item.subtotal_cents)}</span>
+        </div>`).join('');
+    const actions=[l.for_rfq?'RFQ':'',l.for_prf?'PRF':''].filter(Boolean).join(' · ')||'—';
     return `<tr data-id="${l.id}" style="animation-delay:${Math.min(i,12)*35}ms">
       <td><div class="td-day">${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
           <div class="td-time">${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></td>
       <td class="td-name"><b>${esc(l.name)}</b>
           <div class="fac">${esc(l.facility)||'—'}</div></td>
       <td class="td-contact"><b>${esc(l.mobile)}</b>${esc(l.email)||'<span style="color:#C0CFC9">no email</span>'}</td>
-      <td class="td-prod"><b>${esc(l.product)}</b><span class="cat">${esc(l.category)}${l.volume?' · '+esc(l.volume):''}</span>
-        <span class="cat">${l.model_name_snapshot?`Model: ${esc(l.model_name_snapshot)} · ${l.model_price_cents_snapshot==null?'—':formatPHP(l.model_price_cents_snapshot)}`:'No model selected'}</span></td>
+      <td class="td-prod"><span class="badge">${solution==='consumables'?'Consumables':'Equipment'}</span>${items}
+        ${solution==='equipment'?`<b>Total Project: ${l.total_project_cents==null?'—':formatPHP(l.total_project_cents)}</b>
+          <span class="cat">Timeline: ${esc(l.project_timeline)||'—'} · Actions: ${actions}</span>`
+          :`<span class="cat">Estimated quantities only · Actions: ${actions}</span>`}</td>
       <td><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></td>
       <td style="white-space:nowrap">
         <button class="icon-btn" data-act="view" title="View details">
@@ -1234,22 +1462,65 @@ let drawerId=null;
 function openDrawer(id){
   const l=leads.find(x=>x.id===id);if(!l)return;drawerId=id;
   const d=new Date(l.ts);
+  const solution=VTCBoothLeads.solutionType(l);
+  const items=VTCBoothLeads.lineItems(l);
+  const inquiryPreferences=Array.isArray(l.inquiry_preferences)?l.inquiry_preferences:[];
+  const acquiredBrands=Array.isArray(l.acquired_brands)?l.acquired_brands:[];
+  const consentHistory=Array.isArray(l.privacy_consent_history)?l.privacy_consent_history:[];
+  const lineDetails=items.map((item,index)=>solution==='consumables'
+    ?`<div class="d-row"><span class="k">Consumable ${index+1}</span><span class="v">
+        <b>${esc(item.category_name||l.category)} · ${esc(item.product_name||l.product)}</b><br>
+        Estimated quantity: ${item.quantity}
+      </span></div>`
+    :`<div class="d-row"><span class="k">Equipment ${index+1}</span><span class="v">
+        <b>${esc(item.category_name||l.category)} · ${esc(item.product_name||l.product)}</b><br>
+        Model: ${esc(item.model_name||'—')}<br>
+        Quantity: ${item.quantity==null?'—':item.quantity}<br>
+        Model price: ${item.model_price_cents==null?'—':formatPHP(item.model_price_cents)}<br>
+        Unit price: ${item.unit_price_cents==null?'—':formatPHP(item.unit_price_cents)}<br>
+        Subtotal: ${item.subtotal_cents==null?'—':formatPHP(item.subtotal_cents)}
+      </span></div>`).join('');
+  const consentHistoryDetails=consentHistory.map((consent,index)=>`
+    <div class="d-row"><span class="k">Consent history ${index+1}</span><span class="v">
+      ${esc(consent.consent_text_version)} · ${esc(new Date(consent.consented_at).toLocaleString())}<br>
+      ${esc(consent.consent_text_snapshot)}
+    </span></div>`).join('');
   $('#drawerBody').innerHTML=`
     <h3>${esc(l.name)}</h3>
     <div class="sub">${l.id} · ${d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}</div>
-    <div class="d-row"><span class="k">Facility</span><span class="v">${esc(l.facility)||'—'}</span></div>
-    <div class="d-row"><span class="k">Mobile</span><span class="v">${esc(l.mobile)}</span></div>
-    <div class="d-row"><span class="k">Email</span><span class="v">${esc(l.email)||'—'}</span></div>
-    <div class="d-row"><span class="k">Category</span><span class="v">${esc(l.category)}</span></div>
-    <div class="d-row"><span class="k">Product</span><span class="v"><b>${esc(l.product)}</b></span></div>
-    <div class="d-row"><span class="k">Product Model</span><span class="v">${esc(l.model_name_snapshot)||'—'}</span></div>
-    <div class="d-row"><span class="k">Price at Inquiry</span><span class="v">${l.model_price_cents_snapshot==null?'—':formatPHP(l.model_price_cents_snapshot)}</span></div>
+    <div class="d-row"><span class="k">Hospital / Institution</span><span class="v">${esc(l.facility)||'—'}</span></div>
+    <div class="d-row"><span class="k">Age</span><span class="v">${l.age??'—'}</span></div>
+    <div class="d-row"><span class="k">Designation / Position</span><span class="v">${esc(l.designation)||'—'}</span></div>
+    <div class="d-row"><span class="k">Department</span><span class="v">${esc(l.department)||'—'}</span></div>
+    <div class="d-row"><span class="k">Contact Number</span><span class="v">${esc(l.mobile)}</span></div>
+    <div class="d-row"><span class="k">Email Address</span><span class="v">${esc(l.email)||'—'}</span></div>
+    <div class="d-row"><span class="k">Healthcare Institution Type</span><span class="v">${esc(l.hospital_type)||'—'}</span></div>
+    ${l.hospital_type_other?`<div class="d-row"><span class="k">Other Institution Type</span><span class="v">${esc(l.hospital_type_other)}</span></div>`:''}
+    <div class="d-row"><span class="k">Existing VTC Client</span><span class="v">${esc(l.existing_client)||'—'}</span></div>
+    <div class="d-row"><span class="k">Acquired Brands / Products</span><span class="v">${esc(acquiredBrands.join(' · '))||'—'}</span></div>
+    ${l.brands_other?`<div class="d-row"><span class="k">Other Acquired Brands / Products</span><span class="v">${esc(l.brands_other)}</span></div>`:''}
+    <div class="d-row"><span class="k">Partnership Duration</span><span class="v">${esc(l.partnership_duration)||'—'}</span></div>
+    <div class="d-row"><span class="k">Solution Type</span><span class="v">${solution==='consumables'?'Consumables':'Equipment'}</span></div>
+    ${lineDetails}
+    ${solution==='equipment'?`
+      <div class="d-row"><span class="k">Total Project</span><span class="v">${l.total_project_cents==null?'—':formatPHP(l.total_project_cents)}</span></div>
+      <div class="d-row"><span class="k">Project Timeline</span><span class="v">${esc(l.project_timeline)||'—'}</span></div>`:''}
+    <div class="d-row"><span class="k">Action Needed</span><span class="v">${[l.for_rfq?'For RFQ':'',l.for_prf?'For PRF':''].filter(Boolean).join(' · ')||'—'}</span></div>
     <div class="d-row"><span class="k">Volume</span><span class="v">${esc(l.volume)||'—'}</span></div>
     <div class="d-row"><span class="k">Temperature</span><span class="v"><span class="badge b-${l.priority.toLowerCase()}"><i></i>${l.priority}</span></span></div>
     <div class="d-row"><span class="k">Event</span><span class="v">${esc(l.event)}</span></div>
-    ${l.notes?`<div class="d-row"><span class="k">Objectives</span><span class="v" style="max-width:250px">${esc(l.notes)}</span></div>`:''}
+    ${(l.remarks||l.notes)?`<div class="d-row"><span class="k">Remarks</span><span class="v" style="max-width:250px">${esc(l.remarks||l.notes)}</span></div>`:''}
+    <div class="d-row"><span class="k">Inquiry Preferences</span><span class="v">${esc(inquiryPreferences.join(' · '))||'—'}</span></div>
+    ${l.inquiry_other?`<div class="d-row"><span class="k">Other Inquiry</span><span class="v">${esc(l.inquiry_other)}</span></div>`:''}
+    <div class="d-row"><span class="k">Preferred Communication</span><span class="v">${esc(l.preferred_communication_method)||'—'}</span></div>
+    <div class="d-row"><span class="k">Customer Satisfaction</span><span class="v">${esc(l.customer_satisfaction)||'—'}</span></div>
+    ${(l.customer_feedback)?`<div class="d-row"><span class="k">Customer Feedback</span><span class="v">${esc(l.customer_feedback)}</span></div>`:''}
+    <div class="d-row"><span class="k">Privacy Consent</span><span class="v">${l.privacy_consent?'Agreed':l.privacy_consent_at?'Not agreed':'Not recorded'}
+      ${l.privacy_consent_at?`<br>${esc(new Date(l.privacy_consent_at).toLocaleString())} · ${esc(l.privacy_consent_text_version)}`:''}
+    </span></div>
+    ${consentHistoryDetails}
     <div class="btn-row">
-      ${l.mobile?`<button class="btn btn-light sm" data-copy="${esc(l.mobile)}">📋 Copy mobile</button>`:''}
+      ${l.mobile?`<button class="btn btn-light sm" data-copy="${esc(l.mobile)}">📋 Copy contact number</button>`:''}
       ${l.email?`<button class="btn btn-light sm" data-copy="${esc(l.email)}">📋 Copy email</button>`:''}
       ${canDelete()?`<button class="btn btn-ghost sm" data-del="${l.id}">Delete entry</button>`:''}
     </div>`;
@@ -1266,38 +1537,26 @@ $('#drawerBody').addEventListener('click',e=>{
 
 /* export */
 function exportRows(){
-  return visibleLeads().map(l=>({
-    'Lead ID':l.id,
-    'Captured':new Date(l.ts).toLocaleString(),
-    'Name':l.name,'Facility':l.facility||'',
-    'Mobile':l.mobile,'Email':l.email,
-    'Category':l.category,'Product':l.product,
-    'Product Model':l.model_name_snapshot||'',
-    'Price at Inquiry (PHP)':l.model_price_cents_snapshot==null?'':l.model_price_cents_snapshot/100,
-    'Est. Volume':l.volume||'',
-    'Priority':l.priority,'Objectives / Notes':l.notes||'',
-    'Event / Source':l.event
-  }));
+  return VTCBoothLeads.exportRows(visibleLeads());
 }
 function slug(s){return (s||'leads').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
 function exportName(ext){const d=new Date();return `vtcbooth_${slug(settings.event)}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.${ext}`}
 function exportCSV(){
   const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
   const head=Object.keys(rows[0]);
-  const csv='\uFEFF'+[head,...rows.map(r=>head.map(h=>r[h]))]
-    .map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+  const csv='\uFEFF'+VTCBoothCSV.serializeRows([head,...rows.map(r=>head.map(h=>r[h]))]);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=exportName('csv');a.click();URL.revokeObjectURL(a.href);
-  toast(`Exported ${rows.length} entries (CSV opens in Excel)`);
+  toast(`Exported ${rows.length} detail rows (CSV opens in Excel)`);
 }
 function exportXLSX(){
   const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
   if(!window.XLSX){toast('Excel library unavailable offline — exporting CSV instead','warn');return exportCSV()}
   const ws=XLSX.utils.json_to_sheet(rows);
-  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:28},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:18},{wch:22},{wch:9},{wch:38},{wch:26}];
+  ws['!cols']=[{wch:9},{wch:19},{wch:24},{wch:28},{wch:17},{wch:26},{wch:30},{wch:30},{wch:22},{wch:24},{wch:12},{wch:22},{wch:24},{wch:24},{wch:17},{wch:10},{wch:10},{wch:38},{wch:10},{wch:26}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');
   XLSX.writeFile(wb,exportName('xlsx'));
-  toast(`Exported ${rows.length} entries to Excel 📊`);
+  toast(`Exported ${rows.length} detail rows to Excel 📊`);
 }
 $('#exportXlsxBtn').addEventListener('click',exportXLSX);
 $('#exportCsvBtn').addEventListener('click',exportCSV);

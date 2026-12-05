@@ -34,12 +34,14 @@ export async function onRequestGet({request,env}) {
   if(auth.response)return auth.response;
   try {
     const rows=await env.DB.prepare(`SELECT m.id,m.product_id,p.name AS product_name,
-      p.is_active AS product_is_active,c.name AS category_name,c.is_active AS category_is_active,
+      p.is_active AS product_is_active,p.solution_type,
+      c.name AS category_name,c.is_active AS category_is_active,
       m.model_name,m.model_code,m.description,m.price_cents,m.sort_order,m.is_active,
       m.created_at,m.updated_at
       FROM product_models m
       JOIN products p ON p.id=m.product_id
       JOIN product_categories c ON c.id=p.category_id
+      WHERE p.solution_type='equipment' AND c.solution_type='equipment'
       ORDER BY c.sort_order,c.name,p.sort_order,p.name,m.sort_order,m.model_name`).all();
     return json({ok:true,models:rows.results||[]});
   } catch(error) {
@@ -78,7 +80,8 @@ export async function onRequestPost({request,env}) {
   try {
     const product=await env.DB.prepare(`SELECT p.id FROM products p
       JOIN product_categories c ON c.id=p.category_id
-      WHERE p.id=? AND p.is_active=1 AND c.is_active=1`).bind(productId).first();
+      WHERE p.id=? AND p.is_active=1 AND c.is_active=1
+        AND p.solution_type='equipment' AND c.solution_type='equipment'`).bind(productId).first();
     if(!product)return json({ok:false,error:"Models can only be created under active products and categories."},400);
     const id=crypto.randomUUID();
     await env.DB.batch([
@@ -148,7 +151,9 @@ export async function onRequestPatch({request,env}) {
         const product=await env.DB.prepare(`SELECT p.id FROM product_models m
           JOIN products p ON p.id=m.product_id
           JOIN product_categories c ON c.id=p.category_id
-          WHERE m.id=? AND p.is_active=1 AND c.is_active=1`).bind(body.id).first();
+          WHERE m.id=? AND p.is_active=1 AND c.is_active=1
+            AND p.solution_type='equipment' AND c.solution_type='equipment'`)
+          .bind(body.id).first();
         if(!product)return json({ok:false,error:"Models can only be activated under active products and categories."},400);
       } catch(error) {
         console.error("admin models product lookup",error);

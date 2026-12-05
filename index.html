@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="/csv-export.js"></script>
 <style>
 :root{
   --paper:#F3F7F5; --panel:#FFFFFF; --ink:#122E28; --pine:#0A322C; --pine-2:#0E3F37;
@@ -18,6 +19,7 @@
   --font-d:'Bricolage Grotesque',sans-serif; --font-b:'IBM Plex Sans',sans-serif; --font-m:'IBM Plex Mono',monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{font-family:var(--font-b);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -99,6 +101,26 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .scan-banner{display:flex;gap:10px;align-items:center;background:var(--amber-soft);border:1px solid #F0D9AC;color:#6E4A05;border-radius:12px;padding:11px 15px;font-size:13.5px;font-weight:500;margin-bottom:20px;animation:viewIn .4s both}
 
 .form-stack{display:flex;flex-direction:column;gap:22px;max-width:920px}
+.equipment-list{display:flex;flex-direction:column;gap:15px}
+.consumables-list{display:flex;flex-direction:column;gap:15px}
+.panel.equipment-entry{padding:21px 22px}
+.panel.consumable-entry{padding:21px 22px}
+.equipment-entry .panel-head{margin-bottom:15px}
+.consumable-entry .panel-head{margin-bottom:15px}
+.equipment-entry .panel-head h4{font-family:var(--font-d);font-size:16px}
+.consumable-entry .panel-head h4{font-family:var(--font-d);font-size:16px}
+.equipment-entry .entry-remove{margin-left:auto}
+.project-total{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;padding:12px 0}
+.action-checks{display:flex;gap:20px;flex-wrap:wrap}
+.action-checks label{display:flex;align-items:center;gap:8px;font-weight:600}
+.selection-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.selection-option{display:flex;align-items:flex-start;gap:9px;min-width:0;color:var(--ink);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere;cursor:pointer}
+.field input[type="checkbox"],.field input[type="radio"]{width:17px;height:17px;min-width:17px;flex:0 0 17px;margin:2px 0 0;padding:0;accent-color:var(--teal);cursor:pointer}
+.privacy-copy{border-left:3px solid var(--teal);background:#F4FAF7;border-radius:8px;padding:13px 15px;color:var(--ink);font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.privacy-link{color:var(--teal-d);font-weight:600;text-decoration:underline}
+.field label.privacy-consent{display:flex;align-items:flex-start;gap:10px;color:var(--ink);font-size:13.5px;line-height:1.5;font-weight:600}
+.privacy-consent span{min-width:0;overflow-wrap:anywhere}
+.section-intro{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.5}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow);padding:24px 26px;position:relative;overflow:hidden}
 .panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--teal),var(--amber))}
 .panel-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -110,6 +132,7 @@ h2{font-family:var(--font-d);font-weight:800;font-size:clamp(24px,2.8vw,34px);li
 .field.full{grid-column:1/-1}
 .field label{font:600 12.5px var(--font-b);color:var(--pine);display:flex;gap:4px}
 .field label em{color:var(--coral);font-style:normal}
+.field label.selection-option{align-items:flex-start;gap:9px;min-width:0;font:400 13.5px/1.45 var(--font-b);color:var(--ink);overflow-wrap:anywhere;cursor:pointer}
 .field input,.field select,.field textarea{width:100%;height:45px;border:1.5px solid var(--line);border-radius:var(--r-input);padding:0 13px;font:400 14.5px var(--font-b);color:var(--ink);background:#FBFDFC;transition:border-color .2s,box-shadow .2s,background .2s;outline:none}
 .field textarea{height:auto;min-height:82px;padding:11px 13px;resize:vertical}
 .field input:hover,.field select:hover,.field textarea:hover{border-color:#B9D2CA}
@@ -254,6 +277,9 @@ tbody tr:last-child td{border-bottom:0}
 @media (max-width:640px){
   main{padding:24px 16px 70px}
   .grid{grid-template-columns:1fr}
+  .selection-options{grid-template-columns:minmax(0,1fr)}
+  .field label.privacy-consent{flex-direction:column;gap:7px}
+  .field label.privacy-consent input{margin-top:0}
   .stats-row{grid-template-columns:1fr}
   .panel{padding:19px 17px}
   .submit-row{flex-direction:column;align-items:stretch}
@@ -337,45 +363,174 @@ tbody tr:last-child td{border-bottom:0}
 
       <form id="leadForm" class="form-stack" novalidate>
         <div class="panel">
-          <div class="panel-head"><span class="step">01</span><h3>Your details</h3><span class="req">* required</span></div>
+          <div class="panel-head"><span class="step">A</span><h3>Customer Information</h3><span class="req">* required</span></div>
           <div class="grid">
-            <div class="field"><label for="fName">Full name <em>*</em></label><input id="fName" type="text" placeholder="e.g. Dr. Maria Santos" autocomplete="name"></div>
-            <div class="field"><label for="fMobile">Mobile number <em>*</em></label><input id="fMobile" type="tel" placeholder="+63 917 000 0000"></div>
-            <div class="field"><label for="fFacility">Hospital / Clinic / Facility</label><input id="fFacility" type="text" placeholder="e.g. St. Camillus Medical Center"></div>
-            <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" placeholder="name@hospital.org"></div>
+            <div class="field"><label for="fName">Full Name <em>*</em></label><input id="fName" type="text" placeholder="e.g. Dr. Maria Santos" autocomplete="name" required></div>
+            <div class="field"><label for="fFacility">Hospital / Institution</label><input id="fFacility" type="text" placeholder="e.g. St. Camillus Medical Center"></div>
+            <div class="field"><label for="fAge">Age</label><input id="fAge" type="number" min="0" max="130" step="1" inputmode="numeric"></div>
+            <div class="field"><label for="fDesignation">Designation / Position</label><input id="fDesignation" type="text" maxlength="120"></div>
+            <div class="field"><label for="fDepartment">Department</label><input id="fDepartment" type="text" maxlength="160"></div>
+            <div class="field"><label for="fMobile">Contact Number <em>*</em></label><input id="fMobile" type="tel" placeholder="+63 917 000 0000" autocomplete="tel" required></div>
+            <div class="field"><label for="fEmail">Email Address</label><input id="fEmail" type="email" placeholder="name@hospital.org" autocomplete="email"></div>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-head"><span class="step">02</span><h3>Solutions you're interested in</h3><span class="req">* required</span></div>
+          <div class="panel-head"><span class="step">B</span><h3>Hospital Profile</h3></div>
           <div class="grid">
-            <div class="field"><label for="fCategory">Product category <em>*</em></label>
-              <select id="fCategory"><option value="">Select a solution…</option></select>
-            </div>
-            <div class="field"><label for="fProduct">Product name <em>*</em></label>
-              <select id="fProduct" disabled><option value="">Choose a category first…</option></select>
-              <span class="hint" id="prodHint">Products shown depend on the category you pick.</span>
-            </div>
-            <div class="field"><label for="fModel">Product model (optional)</label>
-              <select id="fModel" disabled><option value="">Choose a product first…</option></select>
-              <span class="hint">You can continue without choosing a model.</span>
-            </div>
-            <div class="field"><label for="fVolume">How much do you need?</label>
-              <select id="fVolume">
-                <option value="">Not sure yet</option>
-                <option>Sample request</option><option>Small (1–10 units)</option>
-                <option>Medium (11–50 units)</option><option>Bulk (50+ units)</option>
-                <option>Distributor / reseller inquiry</option>
+            <div class="field">
+              <label for="hospitalType">What type of healthcare institution do you represent?</label>
+              <select id="hospitalType">
+                <option value="">Select an institution type (optional)</option>
+                <option>Government Hospital</option>
+                <option>Private Hospital</option>
+                <option>Specialty Hospital</option>
+                <option>Diagnostic / Imaging Center</option>
+                <option>Medical Clinic</option>
+                <option>Other</option>
               </select>
             </div>
-            <div class="field"><label>When are you planning to get these?</label>
-              <div class="seg-group">
-                <input type="radio" name="priority" id="pCold" value="Cold"><label for="pCold">Just exploring</label>
-                <input type="radio" name="priority" id="pWarm" value="Warm" checked><label for="pWarm">Next few months</label>
-                <input type="radio" name="priority" id="pHot" value="Hot"><label for="pHot" style="color:#B93A12">ASAP — active requirement</label>
+            <div class="field" id="hospitalTypeOtherField" hidden>
+              <label for="hospitalTypeOther">Please specify institution type</label>
+              <input id="hospitalTypeOther" type="text" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="existingClient">Are you an existing client of Variance Trading Corporation?</label>
+              <select id="existingClient">
+                <option value="">Select an answer (optional)</option>
+                <option>Yes</option>
+                <option>No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="partnershipDuration">How long have you been a partner of Variance Trading Corporation?</label>
+              <select id="partnershipDuration">
+                <option value="">Select a duration (optional)</option>
+                <option>Less than 1 year</option>
+                <option>1–3 years</option>
+                <option>4–5 years</option>
+                <option>5–10 years</option>
+                <option>More than 10 years</option>
+                <option>Not yet a partner</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>What brands/products have you acquired or are currently installed in your hospital? (Select all that apply.)</label>
+              <div class="selection-options" id="acquiredBrands">
+                <label class="selection-option"><input type="checkbox" name="acquired_brand" value="Mindray – Patient Monitoring"><span>Mindray – Patient Monitoring</span></label>
+                <label class="selection-option"><input type="checkbox" name="acquired_brand" value="Mindray – Life Support"><span>Mindray – Life Support</span></label>
+                <label class="selection-option"><input type="checkbox" name="acquired_brand" value="GE HealthCare – C-arm / Imaging Systems"><span>GE HealthCare – C-arm / Imaging Systems</span></label>
+                <label class="selection-option"><input type="checkbox" name="acquired_brand" value="GE HealthCare – Contrast Media"><span>GE HealthCare – Contrast Media</span></label>
+                <label class="selection-option"><input type="checkbox" name="acquired_brand" value="Baxter – Patient Support Systems (PSS)"><span>Baxter – Patient Support Systems (PSS)</span></label>
+                <label class="selection-option"><input id="brandOthers" type="checkbox" name="acquired_brand" value="Others"><span>Others</span></label>
+                <label class="selection-option"><input id="brandNoneYet" type="checkbox" name="acquired_brand" value="None yet"><span>None yet</span></label>
               </div>
             </div>
-            <div class="field full"><label for="fNotes">Clinical or operational objectives</label><textarea id="fNotes" placeholder="e.g., equipping a new ICU wing, standardizing consumables, annual supply pricing…"></textarea></div>
+            <div class="field full" id="brandsOtherField" hidden>
+              <label for="brandsOther">Please specify other brands/products</label>
+              <input id="brandsOther" type="text" maxlength="500">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="step">C</span><h3>Product Interest &amp; Business Opportunities</h3><span class="req">* required</span></div>
+          <div class="field" style="margin-bottom:18px">
+            <label for="solutionType">Solution Needed <em>*</em></label>
+            <select id="solutionType" required>
+              <option value="">Choose one solution type…</option>
+              <option value="equipment">Equipment</option>
+              <option value="consumables">Consumables</option>
+            </select>
+            <span class="hint">Choose one type per registration. Equipment and Consumables cannot be combined.</span>
+          </div>
+          <div id="equipmentFields" hidden>
+            <div id="equipmentList" class="equipment-list" aria-live="polite"></div>
+            <div class="submit-row">
+              <button type="button" class="btn btn-light sm" id="addEquipmentBtn">＋ Add Another Equipment</button>
+              <div class="project-total"><span>Total Project Amount</span><span id="projectTotal">₱0.00</span></div>
+            </div>
+            <div class="grid" style="margin-top:16px">
+              <div class="field">
+                <label for="projectTimeline">Project timeline <em>*</em></label>
+                <select id="projectTimeline" required>
+                  <option value="">Select a quarter…</option>
+                  <option>Q1 2027</option><option>Q2 2027</option>
+                  <option>Q3 2027</option><option>Q4 2027</option>
+                </select>
+                <span class="hint">Options start at 2027 and roll forward through at least five upcoming years.</span>
+              </div>
+            </div>
+          </div>
+          <div id="consumablesFields" hidden>
+            <div id="consumablesList" class="consumables-list" aria-live="polite"></div>
+            <div class="submit-row">
+              <button type="button" class="btn btn-light sm" id="addConsumableBtn">＋ Add Another Consumable</button>
+            </div>
+          </div>
+          <div class="grid" style="margin-top:16px">
+            <div class="field">
+              <label>Action needed</label>
+              <div class="action-checks">
+                <label><input id="forRfq" type="checkbox"> For RFQ</label>
+                <label><input id="forPrf" type="checkbox"> For PRF</label>
+              </div>
+            </div>
+            <div class="field full"><label for="fRemarks">Remarks / instructions</label>
+              <textarea id="fRemarks" maxlength="2000" placeholder="Sales/Marketing remarks or special instructions…"></textarea>
+            </div>
+            <div class="field full">
+              <label>What would you like to receive from Variance Trading Corporation? (Check all that apply.)</label>
+              <div class="selection-options" id="inquiryPreferences">
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Quotation"><span>Quotation</span></label>
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Schedule for Product Presentation"><span>Schedule for Product Presentation</span></label>
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Schedule for Product Demonstration"><span>Schedule for Product Demonstration</span></label>
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Product Catalog"><span>Product Catalog</span></label>
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Product Brochure / Technical Specifications"><span>Product Brochure / Technical Specifications</span></label>
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Information on Upcoming Events, Seminars, and Activities"><span>Information on Upcoming Events, Seminars, and Activities</span></label>
+                <label class="selection-option"><input type="checkbox" name="inquiry_preference" value="Others" id="inquiryOthers"><span>Others</span></label>
+              </div>
+            </div>
+            <div class="field full" id="inquiryOtherField" hidden>
+              <label for="inquiryOther">Please specify other inquiry</label>
+              <input id="inquiryOther" type="text" maxlength="500">
+            </div>
+            <div class="field">
+              <label for="preferredCommunication">What is your preferred method of communication?</label>
+              <select id="preferredCommunication">
+                <option value="">Select a method (optional)</option>
+                <option>Email</option><option>Phone Call</option><option>Viber</option><option>In-person Visit</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="step">D</span><h3>Customer Satisfaction &amp; Feedback</h3></div>
+          <div class="grid">
+            <div class="field">
+              <label for="customerSatisfaction">Are you satisfied with the products and services provided by Variance Trading Corporation?</label>
+              <select id="customerSatisfaction">
+                <option value="">Not applicable / Prefer not to answer</option>
+                <option>Yes</option><option>No</option><option>Needs Improvement</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="customerFeedback">We value your feedback! How can we serve you better?</label>
+              <textarea id="customerFeedback" maxlength="2000"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="step">E</span><h3>Data Privacy &amp; Consent</h3></div>
+          <div class="field full">
+            <p class="privacy-copy" id="privacyConsentStatement">By submitting this form, I acknowledge that I voluntarily provide my personal information to Variance Trading Corporation for customer database management, market research, business communication, and relevant product and service updates, in accordance with the Data Privacy Act of 2012 (RA 10173).</p>
+            <a class="privacy-link" id="privacyNoticeLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Read the VTC Privacy Notice</a>
+            <label class="privacy-consent" for="privacyConsent">
+              <input id="privacyConsent" type="checkbox" required>
+              <span>I agree to the collection and processing of my personal information for the purposes stated above.</span>
+            </label>
           </div>
         </div>
 
@@ -584,6 +739,19 @@ document.getElementById('logoHost').innerHTML='<defs>'+LOGO_SYMBOL+'</defs>';
 const LS_KEY='vtcbooth.v1', LS_EVT='vtcbooth.event';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FIRST_PROJECT_TIMELINE_YEAR=2027;
+function latestProjectTimelineYear(){return Math.max(2031,new Date().getUTCFullYear()+4)}
+function populateProjectTimelineOptions(){
+  const select=$('#projectTimeline');
+  const existing=new Set([...select.options].map(option=>option.value));
+  for(let year=FIRST_PROJECT_TIMELINE_YEAR;year<=latestProjectTimelineYear();year++){
+    for(let quarter=1;quarter<=4;quarter++){
+      const value=`Q${quarter} ${year}`;
+      if(!existing.has(value))select.add(new Option(value,value));
+    }
+  }
+}
+populateProjectTimelineOptions();
 const uid=()=>'V-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,4).toUpperCase();
 
 // Lead records are loaded from/saved to Cloudflare D1 through /api/leads.
@@ -653,104 +821,408 @@ setInterval(()=>{const d=new Date();
   $('#clock').textContent=d.toLocaleTimeString([],{hour12:false})+' · '+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 },1000);
 
-/* Active product choices come from the D1-backed public catalog. */
-let catalog=[];
+/* Active product choices come from the D1-backed, solution-specific catalogs. */
+let catalogs={equipment:[],consumables:[]};
+const MAX_EQUIPMENT=30;
+const MAX_CONSUMABLES=30;
+let activeSolutionType='';
 async function loadCatalog(){
-  const categorySelect=$('#fCategory'),productFilter=$('#fCat');
-  categorySelect.disabled=true;
-  $('#fProduct').disabled=true;
-  $('#fModel').disabled=true;
-  categorySelect.innerHTML='<option value="">Loading categories…</option>';
-  $('#fProduct').innerHTML='<option value="">Choose a category first…</option>';
-  $('#fModel').innerHTML='<option value="">Choose a product first…</option>';
-  productFilter.innerHTML='<option value="">All categories</option>';
   try{
-    const response=await fetch('/api/catalog',{credentials:'same-origin',cache:'no-store'});
-    const data=await response.json();
-    if(!response.ok||!data?.ok||!Array.isArray(data.categories))
-      throw new Error(data?.error||'Unable to load the product catalog.');
-    catalog=data.categories;
-    categorySelect.innerHTML='<option value="">Select a solution…</option>';
-    catalog.forEach(category=>{
-      categorySelect.add(new Option(category.name,category.name));
-      productFilter.add(new Option(category.name,category.name));
-    });
-    categorySelect.disabled=false;
+    const fetchCatalog=async solutionType=>{
+      const response=await fetch(`/api/catalog?solution_type=${solutionType}`,
+        {credentials:'same-origin',cache:'no-store'});
+      const data=await response.json();
+      if(!response.ok||!data?.ok||data.solution_type!==solutionType||!Array.isArray(data.categories))
+        throw new Error(data?.error||'Unable to load the product catalog.');
+      return data.categories;
+    };
+    const [equipment,consumables]=await Promise.all([
+      fetchCatalog('equipment'),fetchCatalog('consumables')
+    ]);
+    catalogs={equipment,consumables};
   }catch(error){
-    categorySelect.disabled=true;
-    $('#fProduct').disabled=true;
-    $('#fModel').disabled=true;
-    $('#prodHint').textContent=error.message||'Unable to load the product catalog. Please refresh and try again.';
+    catalogs={equipment:[],consumables:[]};
     toast(error.message||'Unable to load the product catalog.','warn',5500);
   }
+  resetEquipmentEntries();
+  resetConsumableEntries();
 }
-
-$('#fCategory').addEventListener('change',e=>{
-  const cat=catalog.find(c=>c.name===e.target.value), p=$('#fProduct');
-  const modelSelect=$('#fModel');
-  modelSelect.disabled=true;
-  modelSelect.innerHTML='<option value="">Choose a product first…</option>';
-  p.innerHTML='';
-  if(!cat){p.disabled=true;p.add(new Option('Choose a category first…',''));return}
-  if(!cat.products.length){p.disabled=true;p.add(new Option('No active products available',''));return}
-  p.disabled=false;p.add(new Option('Select product…',''));
-  cat.products.forEach(product=>p.add(new Option(product.name,product.name)));
-  e.target.classList.remove('err');p.focus();
-});
+async function loadPrivacyNotice(){
+  try{
+    const response=await fetch('/api/settings',{credentials:'same-origin',cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok||!data?.ok)throw new Error(data?.error||'Unable to load privacy settings.');
+    const link=$('#privacyNoticeLink');
+    const value=data.settings?.privacy_notice_url;
+    if(!value){link.hidden=true;link.removeAttribute('href');return}
+    const url=new URL(value,location.href);
+    if(url.protocol!=='https:'&&url.origin!==location.origin){
+      throw new Error('The Privacy Notice URL is not secure.');
+    }
+    link.href=url.href;
+    link.hidden=false;
+  }catch(error){
+    toast(error.message||'Unable to load the VTC Privacy Notice link.','warn',5500);
+  }
+}
 
 function formatVisitorPHP(cents){
   return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100);
 }
-$('#fProduct').addEventListener('change',e=>{
-  const category=catalog.find(item=>item.name===$('#fCategory').value);
-  const product=category?.products.find(item=>item.name===e.target.value);
-  const modelSelect=$('#fModel');
-  modelSelect.innerHTML='';
-  if(!product) {
-    modelSelect.disabled=true;
-    modelSelect.add(new Option('Choose a product first…',''));
+
+function addEquipmentEntry(){
+  const entry=document.createElement('section');
+  entry.className='panel equipment-entry';
+  entry.dataset.equipmentEntry='';
+  entry.innerHTML=`<div class="panel-head"><span class="step">EQ</span><h4>Equipment <span data-entry-number></span></h4>
+    <button class="btn btn-ghost sm entry-remove" type="button" data-remove-equipment hidden>Remove</button></div>
+    <div class="grid">
+      <div class="field"><label>Product Category <em>*</em></label><select data-field="category" required></select></div>
+      <div class="field"><label>Product Name <em>*</em></label><select data-field="product" required disabled></select></div>
+      <div class="field"><label>Product Model <em>*</em></label><select data-field="model" required disabled></select></div>
+      <div class="field"><label>Quantity <em>*</em></label><input data-field="quantity" type="number" min="1" max="1000000" step="1" value="1" required></div>
+      <div class="field"><label>Price Per Unit</label><input data-field="unit-price" type="text" readonly placeholder="Set by selected model"></div>
+      <div class="field"><label>Subtotal</label><input data-field="subtotal" type="text" readonly placeholder="Select model and quantity"></div>
+    </div>`;
+  const categorySelect=entry.querySelector('[data-field="category"]');
+  categorySelect.add(new Option('Select a category…',''));
+  catalogs.equipment.forEach(category=>categorySelect.add(new Option(category.name,category.id)));
+  if(!catalogs.equipment.length){
+    categorySelect.disabled=true;
+    categorySelect.innerHTML='<option value="">Catalog unavailable</option>';
+  }
+  const productSelect=entry.querySelector('[data-field="product"]');
+  productSelect.add(new Option('Choose a category first…',''));
+  entry.querySelector('[data-field="model"]').add(new Option('Choose a product first…',''));
+  $('#equipmentList').append(entry);
+  refreshEquipmentEntryLabels();
+}
+
+function refreshEquipmentEntryLabels(){
+  const entries=$$('#equipmentList [data-equipment-entry]');
+  entries.forEach((entry,index)=>{
+    entry.querySelector('[data-entry-number]').textContent=String(index+1);
+    entry.querySelector('[data-remove-equipment]').hidden=entries.length===1;
+  });
+  $('#addEquipmentBtn').disabled=entries.length>=MAX_EQUIPMENT||!catalogs.equipment.length;
+  updateProjectTotal();
+}
+
+function resetEquipmentEntries(){
+  $('#equipmentList').replaceChildren();
+  addEquipmentEntry();
+}
+
+function updateProductOptions(entry){
+  const category=catalogs.equipment.find(item=>item.id===entry.querySelector('[data-field="category"]').value);
+  const productSelect=entry.querySelector('[data-field="product"]');
+  const modelSelect=entry.querySelector('[data-field="model"]');
+  productSelect.replaceChildren(new Option(category?'Select a product…':'Choose a category first…',''));
+  modelSelect.replaceChildren(new Option('Choose a product first…',''));
+  modelSelect.disabled=true;
+  entry.querySelector('[data-field="unit-price"]').value='';
+  if(!category||!category.products.length){
+    productSelect.disabled=true;
+    if(category)productSelect.replaceChildren(new Option('No active products available',''));
     return;
   }
-  if(!Array.isArray(product.models)||!product.models.length) {
+  category.products.forEach(product=>productSelect.add(new Option(product.name,product.id)));
+  productSelect.disabled=false;
+}
+
+function updateModelOptions(entry){
+  const category=catalogs.equipment.find(item=>item.id===entry.querySelector('[data-field="category"]').value);
+  const product=category?.products.find(item=>item.id===entry.querySelector('[data-field="product"]').value);
+  const modelSelect=entry.querySelector('[data-field="model"]');
+  modelSelect.replaceChildren(new Option(product?'Select a model…':'Choose a product first…',''));
+  entry.querySelector('[data-field="unit-price"]').value='';
+  if(!product||!product.models.length){
     modelSelect.disabled=true;
-    modelSelect.add(new Option('No active models available (optional)',''));
+    if(product)modelSelect.replaceChildren(new Option('No active models available',''));
     return;
   }
+  product.models.forEach(model=>{
+    const option=new Option(`${model.name} — ${formatVisitorPHP(model.price_cents)}`,model.id);
+    option.dataset.priceCents=String(model.price_cents);
+    modelSelect.add(option);
+  });
   modelSelect.disabled=false;
-  modelSelect.add(new Option('No specific model (optional)',''));
-  product.models.forEach(model=>modelSelect.add(
-    new Option(`${model.name} — ${formatVisitorPHP(model.price_cents)}`,model.id)
-  ));
+}
+
+function updateEquipmentSubtotal(entry){
+  const quantity=Number(entry.querySelector('[data-field="quantity"]').value);
+  const model=entry.querySelector('[data-field="model"]').selectedOptions[0];
+  const priceCents=Number(model?.dataset.priceCents);
+  const valid=Number.isSafeInteger(quantity)&&quantity>0&&quantity<=1000000&&
+    Number.isSafeInteger(priceCents)&&priceCents>=0&&Number.isSafeInteger(quantity*priceCents);
+  entry.querySelector('[data-field="unit-price"]').value=
+    Number.isSafeInteger(priceCents)&&priceCents>=0?formatVisitorPHP(priceCents):'';
+  entry.querySelector('[data-field="subtotal"]').value=
+    valid?formatVisitorPHP(quantity*priceCents):'';
+  return valid?quantity*priceCents:null;
+}
+
+function updateProjectTotal(){
+  let total=0,valid=true;
+  $$('#equipmentList [data-equipment-entry]').forEach(entry=>{
+    const subtotal=updateEquipmentSubtotal(entry);
+    if(subtotal===null)valid=false;
+    else total+=subtotal;
+  });
+  $('#projectTotal').textContent=valid&&Number.isSafeInteger(total)?formatVisitorPHP(total):'—';
+}
+
+function addConsumableEntry(){
+  const entry=document.createElement('section');
+  entry.className='panel consumable-entry';
+  entry.dataset.consumableEntry='';
+  entry.innerHTML=`<div class="panel-head"><span class="step">CS</span><h4>Consumable <span data-entry-number></span></h4>
+    <button class="btn btn-ghost sm entry-remove" type="button" data-remove-consumable hidden>Remove</button></div>
+    <div class="grid">
+      <div class="field"><label>Product Category <em>*</em></label><select data-field="category" required></select></div>
+      <div class="field"><label>Product Name <em>*</em></label><select data-field="product" required disabled></select></div>
+      <div class="field"><label>Estimated Quantity <em>*</em></label><input data-field="quantity" type="number" min="1" max="1000000" step="1" value="1" required></div>
+    </div>`;
+  const categorySelect=entry.querySelector('[data-field="category"]');
+  categorySelect.add(new Option('Select a category…',''));
+  catalogs.consumables.forEach(category=>categorySelect.add(new Option(category.name,category.id)));
+  if(!catalogs.consumables.length){
+    categorySelect.disabled=true;
+    categorySelect.innerHTML='<option value="">Catalog unavailable</option>';
+  }
+  entry.querySelector('[data-field="product"]').add(new Option('Choose a category first…',''));
+  $('#consumablesList').append(entry);
+  refreshConsumableEntryLabels();
+}
+
+function refreshConsumableEntryLabels(){
+  const entries=$$('#consumablesList [data-consumable-entry]');
+  entries.forEach((entry,index)=>{
+    entry.querySelector('[data-entry-number]').textContent=String(index+1);
+    entry.querySelector('[data-remove-consumable]').hidden=entries.length===1;
+  });
+  $('#addConsumableBtn').disabled=entries.length>=MAX_CONSUMABLES||!catalogs.consumables.length;
+}
+
+function resetConsumableEntries(){
+  $('#consumablesList').replaceChildren();
+  addConsumableEntry();
+}
+
+function updateConsumableProductOptions(entry){
+  const category=catalogs.consumables.find(item=>item.id===entry.querySelector('[data-field="category"]').value);
+  const productSelect=entry.querySelector('[data-field="product"]');
+  productSelect.replaceChildren(new Option(category?'Select a product…':'Choose a category first…',''));
+  if(!category||!category.products.length){
+    productSelect.disabled=true;
+    if(category)productSelect.replaceChildren(new Option('No active products available',''));
+    return;
+  }
+  category.products.forEach(product=>productSelect.add(new Option(product.name,product.id)));
+  productSelect.disabled=false;
+}
+
+function hasEquipmentInput(){
+  return $$('#equipmentList [data-equipment-entry]').some(entry=>
+    entry.querySelector('[data-field="category"]').value||
+    entry.querySelector('[data-field="product"]').value||
+    entry.querySelector('[data-field="model"]').value||
+    Number(entry.querySelector('[data-field="quantity"]').value)!==1
+  );
+}
+
+function hasConsumableInput(){
+  return $$('#consumablesList [data-consumable-entry]').some(entry=>
+    entry.querySelector('[data-field="category"]').value||
+    entry.querySelector('[data-field="product"]').value||
+    Number(entry.querySelector('[data-field="quantity"]').value)!==1
+  );
+}
+
+function changeSolutionType(){
+  const next=$('#solutionType').value;
+  const hasData=activeSolutionType==='equipment'?hasEquipmentInput():
+    activeSolutionType==='consumables'?hasConsumableInput():false;
+  if(activeSolutionType&&activeSolutionType!==next&&hasData&&
+     !confirm(`Switching solution type will discard your ${activeSolutionType} line items. Continue?`)){
+    $('#solutionType').value=activeSolutionType;
+    return;
+  }
+  if(activeSolutionType==='equipment'&&activeSolutionType!==next)resetEquipmentEntries();
+  if(activeSolutionType==='consumables'&&activeSolutionType!==next)resetConsumableEntries();
+  activeSolutionType=next;
+  $('#equipmentFields').hidden=next!=='equipment';
+  $('#consumablesFields').hidden=next!=='consumables';
+  $('#solutionType').classList.remove('err');
+}
+
+$('#solutionType').addEventListener('change',changeSolutionType);
+$('#equipmentList').addEventListener('change',event=>{
+  const entry=event.target.closest('[data-equipment-entry]');
+  if(!entry)return;
+  if(event.target.matches('[data-field="category"]'))updateProductOptions(entry);
+  if(event.target.matches('[data-field="product"]'))updateModelOptions(entry);
+  updateProjectTotal();
+  event.target.classList.remove('err');
 });
+$('#equipmentList').addEventListener('input',event=>{
+  if(event.target.matches('[data-field="quantity"]')){
+    event.target.classList.remove('err');
+    updateProjectTotal();
+  }
+});
+$('#equipmentList').addEventListener('click',event=>{
+  const button=event.target.closest('[data-remove-equipment]');
+  if(!button)return;
+  button.closest('[data-equipment-entry]').remove();
+  refreshEquipmentEntryLabels();
+});
+$('#addEquipmentBtn').addEventListener('click',addEquipmentEntry);
+$('#consumablesList').addEventListener('change',event=>{
+  const entry=event.target.closest('[data-consumable-entry]');
+  if(!entry)return;
+  if(event.target.matches('[data-field="category"]'))updateConsumableProductOptions(entry);
+  event.target.classList.remove('err');
+});
+$('#consumablesList').addEventListener('input',event=>{
+  if(event.target.matches('[data-field="quantity"]'))event.target.classList.remove('err');
+});
+$('#consumablesList').addEventListener('click',event=>{
+  const button=event.target.closest('[data-remove-consumable]');
+  if(!button)return;
+  button.closest('[data-consumable-entry]').remove();
+  refreshConsumableEntryLabels();
+});
+$('#addConsumableBtn').addEventListener('click',addConsumableEntry);
 
 function mark(el,bad){el.classList.toggle('err',bad);return !bad}
-$('#leadForm').addEventListener('input',e=>{e.target.classList&&e.target.classList.remove('err')});
+let registrationSubmitting=false;
+$('#leadForm').addEventListener('input',event=>{
+  event.target.classList&&event.target.classList.remove('err');
+});
+function updateInquiryOtherField(){
+  const selected=$('#inquiryOthers').checked;
+  $('#inquiryOtherField').hidden=!selected;
+  $('#inquiryOther').required=selected;
+  if(!selected)$('#inquiryOther').value='';
+}
+$('#inquiryOthers').addEventListener('change',updateInquiryOtherField);
+function updateHospitalTypeOtherField(){
+  const selected=$('#hospitalType').value==='Other';
+  $('#hospitalTypeOtherField').hidden=!selected;
+  if(!selected)$('#hospitalTypeOther').value='';
+}
+$('#hospitalType').addEventListener('change',updateHospitalTypeOtherField);
+function updateBrandsOtherField(){
+  const selected=$('#brandOthers').checked;
+  $('#brandsOtherField').hidden=!selected;
+  if(!selected)$('#brandsOther').value='';
+}
+$('#acquiredBrands').addEventListener('change',event=>{
+  if(event.target.id==='brandNoneYet'&&event.target.checked){
+    $$('#acquiredBrands input').forEach(input=>{if(input!==event.target)input.checked=false});
+  }else if(event.target.checked){
+    $('#brandNoneYet').checked=false;
+  }
+  updateBrandsOtherField();
+});
 
-$('#leadForm').addEventListener('submit',async e=>{
-  e.preventDefault();
+$('#leadForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(registrationSubmitting)return;
+  const form=event.currentTarget;
   const g=id=>$('#'+id).value.trim();
-  const pri=$('input[name=priority]:checked')?.value||'Warm';
+  const solutionType=$('#solutionType').value;
   let ok=true;
+  ok=mark($('#solutionType'),!['equipment','consumables'].includes(solutionType))&&ok;
   ok=mark($('#fName'),!g('fName'))&&ok;
   ok=mark($('#fMobile'),g('fMobile').replace(/\D/g,'').length<7)&&ok;
   ok=mark($('#fEmail'),g('fEmail')&&!/^\S+@\S+\.\S+$/.test(g('fEmail')))&&ok;
-  ok=mark($('#fCategory'),!g('fCategory'))&&ok;
-  ok=mark($('#fProduct'),!$('#fProduct').value)&&ok;
-  if(!ok){toast('Please complete the highlighted fields','warn');
-    const firstErr=$('.err');firstErr&&firstErr.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const ageValue=g('fAge');
+  const age=ageValue===''?null:Number(ageValue);
+  ok=mark($('#fAge'),age!==null&&(!Number.isInteger(age)||age<0||age>130))&&ok;
+  ok=mark($('#hospitalTypeOther'),$('#hospitalType').value==='Other'&&!g('hospitalTypeOther'))&&ok;
+  ok=mark($('#brandsOther'),$('#brandOthers').checked&&!g('brandsOther'))&&ok;
+  const inquiryPreferences=$$('#inquiryPreferences input:checked').map(input=>input.value);
+  ok=mark($('#inquiryOther'),$('#inquiryOthers').checked&&!g('inquiryOther'))&&ok;
+  ok=mark($('#privacyConsent'),!$('#privacyConsent').checked)&&ok;
+
+  const lines=[];
+  if(solutionType==='equipment'){
+    ok=mark($('#projectTimeline'),!g('projectTimeline'))&&ok;
+    $$('#equipmentList [data-equipment-entry]').forEach(entry=>{
+      const category=entry.querySelector('[data-field="category"]');
+      const product=entry.querySelector('[data-field="product"]');
+      const model=entry.querySelector('[data-field="model"]');
+      const quantity=entry.querySelector('[data-field="quantity"]');
+      ok=mark(category,!category.value)&&ok;
+      ok=mark(product,!product.value)&&ok;
+      ok=mark(model,!model.value)&&ok;
+      const count=Number(quantity.value);
+      ok=mark(quantity,!Number.isSafeInteger(count)||count<1||count>1000000)&&ok;
+      if(category.value&&product.value&&model.value&&Number.isSafeInteger(count)&&count>0){
+        lines.push({
+          category_id:category.value,product_id:product.value,
+          product_model_id:model.value,quantity:count
+        });
+      }
+    });
+  }else if(solutionType==='consumables'){
+    $$('#consumablesList [data-consumable-entry]').forEach(entry=>{
+      const category=entry.querySelector('[data-field="category"]');
+      const product=entry.querySelector('[data-field="product"]');
+      const quantity=entry.querySelector('[data-field="quantity"]');
+      ok=mark(category,!category.value)&&ok;
+      ok=mark(product,!product.value)&&ok;
+      const count=Number(quantity.value);
+      ok=mark(quantity,!Number.isSafeInteger(count)||count<1||count>1000000)&&ok;
+      if(category.value&&product.value&&Number.isSafeInteger(count)&&count>0){
+        lines.push({category_id:category.value,product_id:product.value,quantity:count});
+      }
+    });
+  }
+  const expectedLines=solutionType==='equipment'
+    ?$$('#equipmentList [data-equipment-entry]').length
+    :$$('#consumablesList [data-consumable-entry]').length;
+  if(!ok||lines.length!==expectedLines){
+    toast(solutionType==='consumables'
+      ?'Please complete each consumable entry and required field.'
+      :'Please complete each equipment entry and required field.','warn');
+    const firstError=$('.err');
+    firstError&&firstError.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
 
   const lead={
-    name:g('fName'),facility:g('fFacility'),
-    mobile:g('fMobile'),email:g('fEmail'),
-    category:g('fCategory'),product:$('#fProduct').value,volume:$('#fVolume').value,
-    product_model_id:$('#fModel').value||null,
-    notes:g('fNotes'),priority:pri,event:settings.event
+    solution_type:solutionType,
+    name:g('fName'),facility:g('fFacility'),mobile:g('fMobile'),email:g('fEmail'),
+    age,designation:g('fDesignation'),department:g('fDepartment'),
+    hospital_type:$('#hospitalType').value,
+    hospital_type_other:g('hospitalTypeOther'),
+    existing_client:$('#existingClient').value,
+    acquired_brands:$$('#acquiredBrands input:checked').map(input=>input.value),
+    brands_other:g('brandsOther'),
+    partnership_duration:$('#partnershipDuration').value,
+    for_rfq:$('#forRfq').checked,for_prf:$('#forPrf').checked,
+    remarks:g('fRemarks'),event:settings.event,
+    inquiry_preferences:inquiryPreferences,
+    inquiry_other:g('inquiryOther'),
+    preferred_communication_method:$('#preferredCommunication').value,
+    customer_satisfaction:$('#customerSatisfaction').value,
+    customer_feedback:g('customerFeedback'),
+    privacy_consent:$('#privacyConsent').checked
   };
-  const submitBtn=$('#leadForm button[type="submit"]');
+  if(solutionType==='equipment'){
+    lead.project_timeline=g('projectTimeline');
+    lead.equipment=lines;
+  }else{
+    lead.consumables=lines;
+  }
+  const submitBtn=form.querySelector('button[type="submit"]');
   const originalLabel=submitBtn.innerHTML;
+  registrationSubmitting=true;
   submitBtn.disabled=true;
   submitBtn.innerHTML='Sending…';
-
   try{
     const response=await fetch('/api/leads',{
       method:'POST',
@@ -759,33 +1231,54 @@ $('#leadForm').addEventListener('submit',async e=>{
       credentials:'same-origin'
     });
     let result;
-    try{result=await response.json()}catch(_){throw new Error('The server returned an unreadable response. Please try again.')}
+    try{result=await response.json()}
+    catch(_){throw new Error('The server returned an unreadable response. Please try again.')}
     if(!response.ok||!result?.ok||!result?.lead){
       throw new Error(result?.error||'Registration could not be saved. Please try again.');
     }
 
-    const savedLead={...lead,...result.lead};
+    const savedLead=result.lead;
     leads.unshift(savedLead);
     updateCounts();
     $('#successSub').textContent=`Thank you, ${savedLead.name.split(' ')[0]||''}! Our team has your details — expect our catalog and a follow-up soon.`;
-    const chips=[`<span>${esc(savedLead.product)}</span>`];
+    const chips=savedLead.solution_type==='consumables'
+      ?savedLead.consumables.map(item=>
+        `<span>${esc(item.category_name)} · ${esc(item.product_name)} × ${item.quantity}</span>`
+      )
+      :savedLead.equipment.map(item=>
+        `<span>${esc(item.product_name)} · ${esc(item.model_name)} × ${item.quantity}</span>`
+      );
+    if(savedLead.solution_type!=='consumables')
+      chips.push(`<span>Total ${formatVisitorPHP(savedLead.total_project_cents)}</span>`);
+    chips.unshift(`<span>${savedLead.solution_type==='consumables'?'Consumables':'Equipment'}</span>`);
     if(savedLead.facility)chips.push(`<span>${esc(savedLead.facility)}</span>`);
-    chips.push(`<span>📩 We'll reach out</span>`);
+    chips.push('<span>📩 We’ll reach out</span>');
     $('#successChips').innerHTML=chips.join('');
-    $('#leadForm').hidden=true;$('#successPanel').hidden=false;
+    form.hidden=true;
+    $('#successPanel').hidden=false;
     $('#successPanel').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){
     console.error('VTC Booth registration error:',error);
     toast(error.message||'Unable to submit your registration. Please check your connection and try again.','warn',5500);
   }finally{
+    registrationSubmitting=false;
     submitBtn.disabled=false;
     submitBtn.innerHTML=originalLabel;
   }
 });
 $('#nextLeadBtn').addEventListener('click',()=>{
-  $('#successPanel').hidden=true;const f=$('#leadForm');f.hidden=false;f.reset();
-  const p=$('#fProduct');p.disabled=true;p.innerHTML='<option value="">Choose a category first…</option>';
-  const model=$('#fModel');model.disabled=true;model.innerHTML='<option value="">Choose a product first…</option>';
+  $('#successPanel').hidden=true;
+  const form=$('#leadForm');
+  form.hidden=false;
+  form.reset();
+  updateInquiryOtherField();
+  updateHospitalTypeOtherField();
+  updateBrandsOtherField();
+  activeSolutionType='';
+  $('#equipmentFields').hidden=true;
+  $('#consumablesFields').hidden=true;
+  resetEquipmentEntries();
+  resetConsumableEntries();
   $('#fName').focus();
 });
 
@@ -908,8 +1401,7 @@ function exportName(ext){const d=new Date();return `vtcbooth_${slug(settings.eve
 function exportCSV(){
   const rows=exportRows();if(!rows.length)return toast('Nothing to export yet','warn');
   const head=Object.keys(rows[0]);
-  const csv='\uFEFF'+[head,...rows.map(r=>head.map(h=>r[h]))]
-    .map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+  const csv='\uFEFF'+VTCBoothCSV.serializeRows([head,...rows.map(r=>head.map(h=>r[h]))]);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=exportName('csv');a.click();URL.revokeObjectURL(a.href);
   toast(`Exported ${rows.length} entries (CSV opens in Excel)`);
@@ -1032,6 +1524,7 @@ sessionStorage.removeItem('vtc_auth');
 updateCounts();
 applyAuth();
 loadCatalog();
+loadPrivacyNotice();
 </script>
 </body>
 </html>

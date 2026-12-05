@@ -18,6 +18,7 @@ local-d1/
 .env.*
 !.env.example
 secrets/
+wrangler.toml
 
 # Local certificates and private keys
 *.pem
